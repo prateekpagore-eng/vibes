@@ -1,0 +1,323 @@
+<title>Christmas Express Voxel Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one 9:16 stage, centred, with a small control row beneath. Single dark-slate look by choice. */
+@font-face { font-family: "Baloo 2"; font-weight: 800; font-display: block; src: url(data:font/woff2;base64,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) format("woff2"); }
+:root {
+  --bg: #5d6877;
+  --stage: #8e9aa9;
+  --ink: #f6f3ec;
+  --muted: #d4dae2;
+  --line: rgba(255,255,255,.28);
+  --accent: #f2b733;
+  --font-ui: "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  box-sizing: border-box; padding-block: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#out {
+  display: block; background: var(--stage);
+  height: min(calc(100% - 50px), calc((100vw - 32px) * 16 / 9));
+  aspect-ratio: 9 / 16; max-width: 100%;
+  border-radius: 10px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.55);
+}
+.bar { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+button {
+  font: 800 13px/1 var(--font-ui); letter-spacing: .06em; color: var(--ink); background: transparent;
+  border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#time { font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+</style>
+
+<canvas id="out" width="720" height="1280" aria-label="Animation: scattered voxel pieces tumble together and assemble into a Christmas steam train carrying a tree and gifts"></canvas>
+<div class="bar"><button id="play" type="button">PAUSE</button><button id="replay" type="button">REPLAY</button><span id="time">0.0s</span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const OW = 720, OH = 1280, DUR = 20;
+  const TAU = Math.PI * 2;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = u => (u = clamp(u), u * u * (3 - 2 * u));
+  const ease = u => (u = clamp(u), u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  const outBack = u => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+  const bounce = u => { u = clamp(u); const n = 7.5625, d = 2.75;
+    if (u < 1 / d) return n * u * u; if (u < 2 / d) return n * (u -= 1.5 / d) * u + .75;
+    if (u < 2.5 / d) return n * (u -= 2.25 / d) * u + .9375; return n * (u -= 2.625 / d) * u + .984375; };
+
+  /* ---------- 1. The model: a voxel Christmas Express ---------- */
+  const PAL = { k: '#2c2b31', r: '#d8352d', g: '#f2b733', b: '#88cff2', G: '#2f9a52', D: '#1e6c3a', w: '#f4f0e7', n: '#8a5634', s: '#55555e' };
+  const vox = new Map();
+  const set = (x, y, z, c, p) => vox.set(x + ',' + y + ',' + z, { x, y, z, c, p });
+  const box = (x0, x1, y0, y1, z0, z1, c, p, f) => {
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
+      const cc = f ? f(x, y, z) : c; if (cc) set(x, y, z, cc, p);
+    }
+  };
+  const wheel = (cx, cy, z, R, id) => {
+    for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+      const d = dx * dx + dy * dy; if (d > R * R + 1) continue;
+      set(cx + dx, cy + dy, z, d === 0 ? 'g' : (dx === 0 || dy === 0) && d < R * R ? 'k' : 'r', id);
+    }
+  };
+
+  // Locomotive, front facing +x
+  box(0, 19, 2, 3, -3, 3, 'k', 'chassis');
+  [4, 9, 14].forEach((cx, i) => [-4, 4].forEach(z => wheel(cx, 2, z, 2, 'wheel' + i + z)));
+  box(8, 18, 3, 11, -4, 4, null, 'boiler', (x, y, z) => (y - 7) ** 2 + z * z <= 11.6 ? (x === 10 || x === 13 || x === 16 ? 'g' : 'k') : null);
+  box(19, 19, 4, 10, -3, 3, null, 'nose', (x, y, z) => (y - 7) ** 2 + z * z <= 9 ? ((y - 7) ** 2 + z * z <= 1 ? 'g' : 'k') : null);
+  box(15, 17, 11, 13, -1, 1, 'k', 'stack'); box(14, 18, 14, 14, -2, 2, 'r', 'stack');
+  box(11, 12, 11, 11, -1, 1, 'g', 'dome');
+  box(20, 20, 1, 3, -3, 3, 'r', 'plow'); box(21, 21, 1, 2, -2, 2, 'r', 'plow'); box(22, 22, 1, 1, -1, 1, 'r', 'plow');
+  box(0, 7, 4, 11, -4, 4, null, 'cab', (x, y, z) => {
+    const wall = x === 0 || x === 7 || Math.abs(z) === 4; if (!wall) return null;
+    if (y === 4) return 'k';
+    if (Math.abs(z) === 4 && x >= 2 && x <= 5 && y >= 8 && y <= 10) return 'b';
+    if (x === 7 && Math.abs(z) <= 2 && y >= 8 && y <= 10) return 'b';
+    return 'r';
+  });
+  box(-1, 8, 12, 12, -5, 5, null, 'roof', (x, y, z) => (x === -1 || x === 8 || Math.abs(z) === 5) ? 'k' : 'r');
+  box(0, 7, 13, 13, -3, 3, 'r', 'roof');
+
+  // Flatcar with the tree and gifts
+  set(-1, 3, 0, 'k', 'coupler'); set(-2, 3, 0, 'k', 'coupler');
+  box(-15, -3, 2, 2, -4, 4, 'k', 'car');
+  box(-15, -3, 3, 3, -4, 4, null, 'car', (x, y, z) => (x === -15 || x === -3 || Math.abs(z) === 4) ? 'g' : 'n');
+  [-12, -6].forEach((cx, i) => [-5, 5].forEach(z => wheel(cx, 2, z, 2, 'cwheel' + i + z)));
+  box(-9, -9, 4, 5, 0, 0, 'n', 'tree');
+  const tiers = [[6, 9, 4.3], [10, 13, 3.4], [14, 17, 2.3]];
+  for (const [y0, y1, R] of tiers) for (let y = y0; y <= y1; y++) {
+    const r = R * (1 - .55 * (y - y0) / (y1 - y0 + .5));
+    for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) {
+      const d = Math.sqrt(dx * dx + dz * dz); if (d > r) continue;
+      const edge = d > r - 1.1, q = rnd();
+      set(-9 + dx, y, dz, edge && q < .16 ? (q < .07 ? 'r' : q < .12 ? 'g' : 'w') : (q < .5 ? 'G' : 'D'), 'tree');
+    }
+  }
+  set(-9, 18, 0, 'g', 'star'); set(-9, 19, 0, 'g', 'star'); set(-10, 18, 0, 'g', 'star'); set(-8, 18, 0, 'g', 'star'); set(-9, 20, 0, 'g', 'star');
+  box(-6, -4, 4, 6, 1, 3, null, 'giftA', (x, y, z) => (x === -5 || z === 2) ? 'g' : 'r'); set(-5, 7, 2, 'g', 'giftA');
+  box(-14, -12, 4, 5, -3, -1, null, 'giftB', (x, y, z) => (x === -13 || z === -2) ? 'w' : 'b'); set(-13, 6, -2, 'w', 'giftB');
+  box(-14, -13, 4, 5, 2, 3, null, 'giftC', (x, y, z) => (z === 2 && y === 5) ? 'r' : 'G');
+
+  // Centre the model on the origin (x) and floor (y = 0)
+  let minX = 1e9, maxX = -1e9; for (const v of vox.values()) { minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); }
+  const OFFX = (minX + maxX + 1) / 2;
+
+  /* ---------- 2. Break it into chunks ---------- */
+  const groups = new Map();
+  for (const v of vox.values()) {
+    const big = ['boiler', 'cab', 'tree', 'chassis', 'car', 'roof'].includes(v.p);
+    const key = v.p + (big ? '|' + Math.floor(v.x / 4) + ',' + Math.floor(v.y / 4) + ',' + Math.floor((v.z + 5) / 5) : '');
+    if (!groups.has(key)) groups.set(key, []); groups.get(key).push(v);
+  }
+  const chunks = [];
+  for (const [key, list] of groups) {
+    let cx = 0, cy = 0, cz = 0, minY = 1e9;
+    for (const v of list) { cx += v.x; cy += v.y; cz += v.z; minY = Math.min(minY, v.y); }
+    cx = Math.round(cx / list.length); cy = Math.round(cy / list.length); cz = Math.round(cz / list.length);
+    const target = new THREE.Vector3(cx - OFFX + .5, cy + .5, cz);
+    const local = list.map(v => new THREE.Vector3(v.x - cx, v.y - cy, v.z - cz));
+    const late = key.startsWith('star') ? 40 : key.startsWith('gift') ? 12 : 0;
+    chunks.push({ list, local, target, order: minY + late + rnd() * 2.5 });
+  }
+  chunks.sort((a, b) => a.order - b.order);
+
+  // Scattered resting pose for each chunk: lying on the floor at a random spot and orientation
+  const N = chunks.length;
+  const START = 5.2, WINDOW = 8.2, FLY = 1.05;
+  chunks.forEach((c, i) => {
+    const ang = rnd() * TAU, rad = 10 + Math.pow(rnd(), .7) * 40;
+    const tip = new THREE.Quaternion().setFromEuler(new THREE.Euler(
+      [0, Math.PI / 2, -Math.PI / 2, Math.PI][Math.floor(rnd() * 4)], rnd() * TAU, [0, 0, Math.PI / 2][Math.floor(rnd() * 3)]));
+    let lo = 1e9; for (const p of c.local) lo = Math.min(lo, p.clone().applyQuaternion(tip).y);
+    c.restQ = tip; c.restP = new THREE.Vector3(Math.cos(ang) * rad, -lo + .5, Math.sin(ang) * rad * .8);
+    c.drop = rnd() * 2.2; c.dropH = 30 + rnd() * 30;
+    c.spinAxis = new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize();
+    c.t0 = START + (i / (N - 1)) * WINDOW * (0.85 + .15 * rnd());
+    c.hop = rnd() * TAU; c.arc = 7 + rnd() * 6;
+  });
+
+  /* ---------- 3. Scene ---------- */
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(OW, OH);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const SKY = new THREE.Color('#8e9aa9');
+  renderer.setClearColor(SKY, 1);
+  scene.fog = new THREE.Fog(SKY, 110, 330);
+  const camera = new THREE.PerspectiveCamera(48, OW / OH, 1, 1200);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8a99, .75));
+  const sun = new THREE.DirectionalLight(0xffffff, .95);
+  sun.position.set(-30, 70, 40); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 200 });
+  sun.shadow.bias = -.0008; sun.shadow.radius = 3;
+  scene.add(sun);
+
+  // Checker floor
+  const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    g.fillStyle = '#909cab'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#97a3b1'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(250, 250);
+    t.magFilter = THREE.NearestFilter; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t; })();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  // All voxels in one instanced mesh
+  const total = chunks.reduce((s, c) => s + c.list.length, 0);
+  const cube = new THREE.BoxGeometry(.97, .97, .97);
+  const vmesh = new THREE.InstancedMesh(cube, new THREE.MeshStandardMaterial({ roughness: .75 }), total);
+  vmesh.castShadow = vmesh.receiveShadow = true; scene.add(vmesh);
+  { let k = 0; const col = new THREE.Color();
+    for (const c of chunks) for (const v of c.list) vmesh.setColorAt(k++, col.set(PAL[v.c]).convertSRGBToLinear()); }
+
+  // Dust puffs (on landing) and chimney smoke
+  const puffs = [];
+  chunks.forEach(c => { for (let j = 0; j < 2; j++) puffs.push({ t0: c.drop + .55, p: c.restP.clone().setY(.4), a: rnd() * TAU, s: .9 }); });
+  const HOP = 14.4, HOPLEN = 1.15;
+  for (let j = 0; j < 18; j++) puffs.push({ t0: HOP + HOPLEN, p: new THREE.Vector3((rnd() - .5) * 36, .4, (rnd() - .5) * 10), a: rnd() * TAU, s: 1.4 });
+  const dmesh = new THREE.InstancedMesh(cube, new THREE.MeshStandardMaterial({ color: new THREE.Color('#dfe4ea').convertSRGBToLinear(), roughness: 1 }), puffs.length);
+  scene.add(dmesh);
+  const SMOKE = 26, smesh = new THREE.InstancedMesh(cube, new THREE.MeshStandardMaterial({ color: new THREE.Color('#f5f5f2').convertSRGBToLinear(), roughness: 1 }), SMOKE);
+  smesh.castShadow = true; scene.add(smesh);
+  const smoke = Array.from({ length: SMOKE }, (_, k) => ({ k, jx: rnd() - .5, jz: rnd() - .5, rot: rnd() * TAU }));
+  const STACK = new THREE.Vector3(16 - OFFX + .5, 15.5, 0);
+
+  /* ---------- 4. Camera path (Catmull-Rom through keyframes) ---------- */
+  //            time  radius elev°  azim°  targetY
+  const CAM = [[0, 115, 64, 105, 0], [4.5, 100, 50, 88, 0], [9, 92, 36, 68, 3], [13.5, 90, 27, 54, 4], [16, 90, 22, 44, 4], [20, 86, 19, 34, 4]];
+  const cr = (p0, p1, p2, p3, u) => .5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
+  function camAt(t) {
+    let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+    const k0 = CAM[Math.max(0, i - 1)], k1 = CAM[i], k2 = CAM[i + 1], k3 = CAM[Math.min(CAM.length - 1, i + 2)];
+    const u = clamp((t - k1[0]) / (k2[0] - k1[0]));
+    const v = [1, 2, 3, 4].map(j => cr(k0[j], k1[j], k2[j], k3[j], u));
+    const el = v[1] * Math.PI / 180, az = v[2] * Math.PI / 180;
+    camera.position.set(v[0] * Math.cos(el) * Math.cos(az), v[0] * Math.sin(el), v[0] * Math.cos(el) * Math.sin(az));
+    camera.lookAt(0, v[3], 0);
+  }
+
+  /* ---------- 5. Pose everything for time t ---------- */
+  const M = new THREE.Matrix4(), CM = new THREE.Matrix4(), MM = new THREE.Matrix4(), VM = new THREE.Matrix4();
+  const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();
+  const ID = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
+
+  function modelMatrix(t) {
+    // the finished train hops, spins once and lands
+    const u = (t - HOP) / HOPLEN;
+    let y = 0, yaw = 0, sy = 1;
+    if (t > HOP - .25 && t < HOP) sy = 1 - .12 * Math.sin(Math.PI * (t - HOP + .25) / .25);
+    if (u >= 0 && u <= 1) { y = 9 * Math.sin(Math.PI * u); yaw = TAU * ease(u); }
+    const lu = (t - HOP - HOPLEN) / .35; if (lu > 0 && lu < 1) sy = 1 - .14 * Math.sin(Math.PI * lu);
+    if (t > HOP + HOPLEN + .35) y = .12 * Math.abs(Math.sin(TAU * 2 * (t - 16)));   // chuffing idle
+    Q.setFromAxisAngle(UP, yaw);
+    return MM.compose(P.set(0, y, 0), Q, S.set(1 + (1 - sy) * .5, sy, 1 + (1 - sy) * .5));
+  }
+
+  function pose(t) {
+    modelMatrix(t);
+    let k = 0;
+    for (const c of chunks) {
+      const fu = (t - c.t0) / FLY;
+      let sq = 1;
+      if (fu >= 1) {                                        // placed (within the model)
+        const lu = (fu - 1) / .3; if (lu < 1) sq = 1 - .2 * Math.sin(Math.PI * lu);
+        CM.compose(c.target, ID, S.set(1 + (1 - sq) * .4, sq, 1 + (1 - sq) * .4)).premultiply(MM);
+      } else if (fu > 0) {                                  // flying in on an arc, tumbling
+        const e = ease(fu);
+        P.lerpVectors(c.restP, c.target, e); P.y += Math.sin(Math.PI * fu) * (c.arc + c.restP.distanceTo(c.target) * .12);
+        Q.copy(c.restQ).slerp(ID, e); Q2.setFromAxisAngle(c.spinAxis, Math.sin(Math.PI * fu) * Math.PI * 1.3); Q.premultiply(Q2);
+        CM.compose(P, Q, ONE);
+      } else {                                              // dropping in, resting, or fidgeting
+        const du = (t - c.drop) / .75;
+        P.copy(c.restP); Q.copy(c.restQ);
+        if (du < 1) {
+          P.y += (1 - bounce(du)) * c.dropH;
+          Q2.setFromAxisAngle(c.spinAxis, (1 - smooth(du)) * Math.PI * 2); Q.premultiply(Q2);
+        }
+        const fid = smooth((t - 3.6) / .6) * (1 - smooth((t - c.t0 + .25) / .25));   // anticipation hops before take-off
+        if (fid > 0) {
+          P.y += fid * 1.4 * Math.abs(Math.sin(TAU * 1.6 * t + c.hop));
+          Q2.setFromAxisAngle(UP, fid * .25 * Math.sin(TAU * 1.6 * t + c.hop)); Q.premultiply(Q2);
+        }
+        CM.compose(P, Q, ONE);
+      }
+      for (const p of c.local) { VM.makeTranslation(p.x, p.y, p.z).premultiply(CM); vmesh.setMatrixAt(k++, VM); }
+    }
+    vmesh.instanceMatrix.needsUpdate = true;
+
+    puffs.forEach((d, i) => {
+      const u = (t - d.t0) / .7;
+      if (u <= 0 || u >= 1) { dmesh.setMatrixAt(i, M.makeScale(0, 0, 0)); return; }
+      P.set(d.p.x + Math.cos(d.a) * 2.2 * smooth(u), d.p.y + .9 * u, d.p.z + Math.sin(d.a) * 2.2 * smooth(u));
+      const s = d.s * (1 - u) * (.6 + .4 * Math.sin(Math.PI * u));
+      dmesh.setMatrixAt(i, M.compose(P, Q.setFromAxisAngle(UP, d.a + u), S.set(s, s, s)));
+    });
+    dmesh.instanceMatrix.needsUpdate = true;
+
+    const sb = HOP + HOPLEN + .3;
+    smoke.forEach(s => {
+      const age = ((t - sb - s.k * .16) % (SMOKE * .16));
+      if (t < sb + s.k * .16 || age > 2.6) { smesh.setMatrixAt(s.k, M.makeScale(0, 0, 0)); return; }
+      P.copy(STACK).applyMatrix4(MM);
+      P.x += -age * 2.6 + s.jx * 1.5 * age; P.y += age * 4.2; P.z += s.jz * 1.6 * age;
+      const sz = (.7 + age * .75) * (1 - smooth((age - 1.7) / .9));
+      smesh.setMatrixAt(s.k, M.compose(P, Q.setFromAxisAngle(new THREE.Vector3(s.jx, 1, s.jz).normalize(), s.rot + age), S.set(sz, sz, sz)));
+    });
+    smesh.instanceMatrix.needsUpdate = true;
+    camAt(t);
+  }
+
+  /* ---------- 6. Composite: 3D frame + type ---------- */
+  const out = document.getElementById('out'), o = out.getContext('2d');
+  function label(text, x, y, size, align, alpha, scale = 1) {
+    if (alpha <= 0) return;
+    o.save(); o.globalAlpha = alpha; o.translate(x, y); o.scale(scale, scale);
+    o.font = `800 ${size}px "Baloo 2", system-ui, sans-serif`; o.textAlign = align; o.textBaseline = 'middle';
+    o.lineJoin = 'round'; o.lineWidth = size * .2; o.strokeStyle = 'rgba(38,40,50,.85)'; o.strokeText(text, 0, 0);
+    o.fillStyle = '#ffffff'; o.fillText(text, 0, 0); o.restore();
+  }
+  function renderAt(t) {
+    t = clamp(t, 0, DUR);
+    pose(t); renderer.render(scene, camera);
+    o.drawImage(renderer.domElement, 0, 0);
+    // Hook: typed caption
+    const q = 'WHAT WILL IT BECOME?', n = Math.floor(clamp((t - .4) * 26, 0, q.length));
+    label(q.slice(0, n), 44, 150, 46, 'left', 1 - smooth((t - 4.6) / .5));
+    // Mid-build nudge
+    label('KEEP WATCHING…', 360, 150, 38, 'center', smooth((t - 9) / .4) * (1 - smooth((t - 12.6) / .4)));
+    // Reveal
+    const r = (t - HOP - HOPLEN - .1) / .45;
+    if (r > 0) {
+      label('CHRISTMAS', 360, 168, 60, 'center', smooth(r * 2), .55 + .45 * outBack(r));
+      label('EXPRESS', 360, 248, 92, 'center', smooth(r * 2 - .4), .55 + .45 * outBack(r - .15));
+    }
+  }
+  window.renderAt = renderAt; window.DUR = DUR;
+
+  /* ---------- 7. Playback ---------- */
+  const playBtn = document.getElementById('play'), timeEl = document.getElementById('time');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reduce, clock = reduce ? DUR : 0, last = performance.now();
+  playBtn.textContent = playing ? 'PAUSE' : 'PLAY';
+  function tick(now) {
+    if (playing) { clock += (now - last) / 1000; if (clock > DUR + 2) clock = 0; }
+    last = now; renderAt(Math.min(clock, DUR)); timeEl.textContent = Math.min(clock, DUR).toFixed(1) + 's';
+    requestAnimationFrame(tick);
+  }
+  playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? 'PAUSE' : 'PLAY'; });
+  document.getElementById('replay').addEventListener('click', () => { clock = 0; playing = true; playBtn.textContent = 'PAUSE'; });
+  const go = () => { window.ready = true; if (!window.__capture) requestAnimationFrame(tick); else renderAt(0); };
+  (document.fonts && document.fonts.load ? document.fonts.load('800 40px "Baloo 2"').catch(() => {}) : Promise.resolve()).then(go);
+})();
+</script>
