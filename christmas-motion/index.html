@@ -86,6 +86,64 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   // Offscreen buffer for the masked title shimmer
   const tb = document.createElement('canvas'); tb.width = TITLE.w; tb.height = TITLE.h; const tctx = tb.getContext('2d');
 
+  // Aurora: a vertical light-curtain sprite, stamped along drifting sine ribbons in the empty sky
+  const curtain = document.createElement('canvas'); curtain.width = 8; curtain.height = 200;
+  { const g = curtain.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 200);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.9)'); gr.addColorStop(.75, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 8, 200); }
+  const tint = (src, rgb) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = rgb; g.fillRect(0, 0, c.width, c.height); return c; };
+  const ribbons = [ { y: 470, amp: 50, f: 1, p: 0,   c: tint(curtain, 'rgb(110,230,210)'), a: .22 },
+                    { y: 560, amp: 40, f: 2, p: 2.1, c: tint(curtain, 'rgb(255,120,190)'), a: .18 },
+                    { y: 420, amp: 30, f: 1, p: 4.0, c: tint(curtain, 'rgb(170,150,255)'), a: .15 } ];
+
+  // Gold baubles on the cabin roof get a travelling specular glint
+  const baubles = [[388, 1020], [455, 998], [347, 1114], [270, 1250], [653, 1048], [697, 1137], [739, 1225]]
+    .map(([x, y], i) => ({ x, y, at: (1.1 + i * 1.55) % LOOP }));
+
+  // Glitter on the snowy ground
+  const glitter = Array.from({ length: 60 }, () => ({ x: rnd() * W, y: 1380 + rnd() * 150, f: 2 + Math.floor(rnd() * 4), p: rnd() * TAU }));
+
+  // Out-of-focus foreground bokeh flakes, drifting past the lens
+  const bokeh = Array.from({ length: 7 }, () => ({ x: rnd() * W, y0: rnd() * H, r: 26 + rnd() * 44, a: .05 + rnd() * .07, sp: rnd() * TAU }));
+  const soft = document.createElement('canvas'); soft.width = soft.height = 128;
+  { const g = soft.getContext('2d'), gr = g.createRadialGradient(64, 64, 40, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+
+  // Shooting stars through the upper sky
+  const meteors = [ { t0: 3.2, x: 880, y: 380, dx: -1, dy: .42, len: 520 }, { t0: 9.1, x: 300, y: 520, dx: 1, dy: .3, len: 380 } ];
+
+  // Santa's sleigh: a small gold silhouette crossing the sky with a trail of dust
+  const SLEIGH = { t0: 4.2, dur: 6.2 };
+  const sleighAt = u => ({ x: -180 + u * (W + 360), y: 640 - 170 * Math.sin(Math.PI * u) });
+  function drawSleigh(x, y, bob) {
+    ctx.save(); ctx.translate(x, y + bob); ctx.rotate(-.12);
+    ctx.fillStyle = ctx.strokeStyle = '#ffe3a3'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(255,200,110,.9)'; ctx.shadowBlur = 14;
+    // runner and sleigh body
+    ctx.beginPath(); ctx.moveTo(-34, 12); ctx.lineTo(22, 12); ctx.quadraticCurveTo(32, 12, 30, 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-32, 9); ctx.lineTo(-36, -8); ctx.quadraticCurveTo(-30, -12, -24, -6);
+    ctx.lineTo(8, -4); ctx.quadraticCurveTo(18, -14, 24, -10); ctx.lineTo(20, 9); ctx.closePath(); ctx.fill();
+    // Santa and sack
+    ctx.beginPath(); ctx.arc(-8, -11, 6, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-12, -16); ctx.lineTo(-4, -16); ctx.lineTo(-10, -25); ctx.fill();
+    ctx.beginPath(); ctx.arc(-24, -11, 7, 0, TAU); ctx.fill();
+    // reins
+    ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(18, -6); ctx.lineTo(102, -14); ctx.stroke();
+    // reindeer, two pairs, legs gallop out of phase
+    ctx.lineWidth = 1.6;
+    [[52, 0], [86, 1]].forEach(([rx, ph]) => {
+      const g = Math.sin(bob * 1.6 + ph * 2);
+      ctx.beginPath(); ctx.ellipse(rx, -6, 11, 4.5, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(rx + 8, -8); ctx.lineTo(rx + 13, -15); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx + 14, -16, 3.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(rx + 13, -19); ctx.lineTo(rx + 10, -26); ctx.moveTo(rx + 11, -23); ctx.lineTo(rx + 7, -25);
+      ctx.moveTo(rx + 15, -19); ctx.lineTo(rx + 17, -26); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx - 7, -3); ctx.lineTo(rx - 9 - 4 * g, 5); ctx.moveTo(rx + 7, -3); ctx.lineTo(rx + 9 + 4 * g, 5); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
   const wave = (t, f, p = 0) => .5 + .5 * Math.sin(TAU * f * t / LOOP + p); // 0..1, loops cleanly
 
   function render(t) {
@@ -94,6 +152,16 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     ctx.drawImage(poster, 0, 0, W, H);
 
     ctx.globalCompositeOperation = 'lighter';
+
+    // 0. Aurora ribbons drifting through the empty sky
+    for (const r of ribbons) for (let x = -10; x < W + 10; x += 5) {
+      const ph = TAU * r.f * t / LOOP + r.p;
+      const y = r.y + r.amp * Math.sin(TAU * x / W * 1.3 + ph) + 14 * Math.sin(TAU * x / W * 4 - ph);
+      const fold = .35 + .65 * Math.pow(.5 + .5 * Math.sin(TAU * x / W * 5 + 2 * ph), 2);
+      const edge = Math.sin(Math.PI * Math.min(1, Math.max(0, x / W)));
+      ctx.globalAlpha = r.a * fold * edge;
+      ctx.drawImage(r.c, x, y - 140, 6, 200);
+    }
 
     // 1. Title shimmer: one light sweep across the lettering, once per loop (first 2.4s), clipped to the letters
     const sweep = t / 2.4;
@@ -125,6 +193,19 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       ctx.globalAlpha = .55 * v; ctx.drawImage(glow, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
     }
 
+    // 4b. Glints sliding across the gold baubles, one at a time
+    for (const b of baubles) {
+      const dt = ((t - b.at) % LOOP + LOOP) % LOOP; if (dt > .7) continue;
+      const v = Math.sin(Math.PI * dt / .7), len = 18 * v;
+      ctx.globalAlpha = .9 * v; ctx.fillStyle = 'rgba(255,250,230,1)';
+      ctx.fillRect(b.x - 5 - len, b.y - 7, len * 2, 1.4); ctx.fillRect(b.x - 5.7, b.y - 7 - len, 1.4, len * 2);
+      ctx.drawImage(glow, b.x - 15, b.y - 17, 20, 20);
+    }
+
+    // 4c. Loft window: lamp-light swells gently
+    ctx.globalAlpha = .12 + .14 * wave(t, 3, .7);
+    ctx.drawImage(glow, 528 - 60, 1068 - 50, 120, 100);
+
     // 5. Sky sparkles: four-point flare that grows and fades
     for (const k of sparks) {
       const v = Math.pow(wave(t, k.f, k.p), 2), len = k.r * (.6 + .9 * v);
@@ -136,6 +217,34 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       ctx.fillRect(k.x - .9, k.y - len, 1.8, len * 2);
     }
 
+    // 5b. Shooting stars
+    for (const m of meteors) {
+      const u = (t - m.t0) / .8; if (u < 0 || u > 1) continue;
+      const hx = m.x + m.dx * m.len * u, hy = m.y + m.dy * m.len * u, tl = 170 * Math.sin(Math.PI * u);
+      const g = ctx.createLinearGradient(hx, hy, hx - m.dx * tl, hy - m.dy * tl);
+      g.addColorStop(0, 'rgba(255,250,235,.95)'); g.addColorStop(1, 'rgba(255,250,235,0)');
+      ctx.globalAlpha = Math.sin(Math.PI * u); ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - m.dx * tl, hy - m.dy * tl); ctx.stroke();
+      ctx.drawImage(glow, hx - 9, hy - 9, 18, 18);
+    }
+
+    // 5c. Sleigh crossing with a stardust trail
+    const su = (t - SLEIGH.t0) / SLEIGH.dur;
+    if (su > 0 && su < 1.25) {
+      for (let k = 1; k < 48; k++) {
+        const uu = su - k * .007; if (uu < 0 || uu > 1) continue;
+        const p = sleighAt(uu), j = Math.sin(k * 12.9898) * 43758.5453, jj = j - Math.floor(j);
+        ctx.globalAlpha = (1 - k / 48) * (.35 + .5 * jj);
+        const r = 2 + 5 * jj; ctx.drawImage(glow, p.x - 30 - r + (jj - .5) * 14, p.y + 8 - r + (jj - .5) * 18 + k * .5, r * 2, r * 2);
+      }
+      if (su < 1) {
+        const p = sleighAt(su);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .92;
+        drawSleigh(p.x, p.y, 3 * Math.sin(TAU * 14 * t / LOOP));
+        ctx.globalCompositeOperation = 'lighter';
+      }
+    }
+
     // 6. Snow
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#fff';
@@ -144,6 +253,21 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       const x = f.x + f.sway * Math.sin(TAU * f.sf * t / LOOP + f.sp);
       ctx.globalAlpha = f.a;
       ctx.beginPath(); ctx.arc(x, y, f.r, 0, TAU); ctx.fill();
+    }
+
+    // 7. Ground glitter
+    ctx.globalCompositeOperation = 'lighter';
+    for (const g of glitter) {
+      const v = Math.pow(wave(t, g.f, g.p), 12); if (v < .02) continue;
+      ctx.globalAlpha = v; ctx.fillStyle = '#fff8e8';
+      ctx.fillRect(g.x - 3 * v, g.y - .5, 6 * v, 1); ctx.fillRect(g.x - .5, g.y - 3 * v, 1, 6 * v);
+    }
+
+    // 8. Foreground bokeh drifting past the lens
+    ctx.globalCompositeOperation = 'source-over';
+    for (const b of bokeh) {
+      const y = (b.y0 + H * t / LOOP) % (H + 200) - 100, x = b.x + 30 * Math.sin(TAU * t / LOOP + b.sp);
+      ctx.globalAlpha = b.a; ctx.drawImage(soft, x - b.r, y - b.r, b.r * 2, b.r * 2);
     }
     ctx.globalAlpha = 1;
   }
