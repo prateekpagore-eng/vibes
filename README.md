@@ -120,3 +120,20 @@ off the lip and tumbles through a pine forest past a bullseye pond.
 - `coil-run/index.html` plays live in the browser. `?record` exposes
   `window.renderAt(seconds)` and `window.VIDEO` (duration, event log), which
   are used to export a frame-exact MP4 and to synthesize the sound design.
+
+---
+
+## Brick Fox — `brick-fox/`
+
+An 18-second brick-by-brick build animation in the style of a toy-brick build
+reel: a fox is assembled piece by piece on a felt build mat. The body and legs
+go first, then the head is built off to the side and flies in, then the ears
+drop on, then the tail is built separately and swings into place, ending on a
+hero orbit with a tail wag.
+
+- Every piece is procedural: rounded-edge bricks with studs, slopes, curved
+  slopes, round bricks, and tiles turned to face forward for the eyes and nose.
+- Depth of field (BokehPass) and a warm key light give it the tabletop-miniature
+  look. There are no brand logos on the studs.
+- `?record` exposes `renderAt(seconds)` and `window.VIDEO` (an event log for
+  the snap and whoosh sounds), the same as `coil-run/`.
