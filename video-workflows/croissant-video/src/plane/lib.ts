@@ -1,6 +1,8 @@
 import { lerp, prog, rand } from "../lib";
 
-export const P_DURATION = 1080;
+export const P_DURATION = 1770;
+/** old (v1) timeline frame = new frame − OFF, for the roll/tunnel/cruise acts */
+export const OFF = 690;
 export const RUNWAY_Y = 1260; // runway surface (screen y)
 export const ST = { runway: 0, tunnel: 1080, sky: 2160 };
 
@@ -25,11 +27,12 @@ export const pCamX = (f: number) => {
 
 /* ------------- take-off roll: v grows linearly, lift ∝ v² ------------- */
 export const V0 = 40;
-export const VR = 290; // rotation speed, km/h
+export const VR = 300; // rotation speed, km/h
 export const ROLL_END = 200;
 
 export const speedAt = (f: number) => (f <= 0 ? V0 : f >= ROLL_END ? VR : V0 + ((VR - V0) * f) / ROLL_END);
-export const liftAt = (f: number) => 400 * Math.pow(speedAt(f) / VR, 2);
+export const WEIGHT_T = 350;
+export const liftAt = (f: number) => WEIGHT_T * Math.pow(speedAt(f) / VR, 2);
 
 const PX = 0.35; // px per frame per km/h
 // distance travelled (px). Negative frames = loop pre-roll at V0.

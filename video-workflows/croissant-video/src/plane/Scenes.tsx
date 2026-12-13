@@ -2,6 +2,7 @@ import React from "react";
 import { rand } from "../lib";
 import { Plate, Window } from "../World";
 import { RUNWAY_Y } from "./lib";
+import { Jet } from "./Jet";
 
 /* ================================ RUNWAY ================================ */
 const mod = (a: number, m: number) => ((a % m) + m) % m;
@@ -238,6 +239,8 @@ export const Tunnel: React.FC<{
       <rect x={60} y={736} width={960} height={548} rx={6} fill="#040a14" />
       <rect x={60} y={736} width={960} height={548} rx={6} fill="url(#labGrid)" />
       <ellipse cx={540} cy={1010} rx={520} ry={260} fill="url(#coldGlow)" opacity={0.35} />
+      {/* everything inside the glass is mirrored so the leading edge faces right, like the jet */}
+      <g transform="translate(1080 0) scale(-1 1)">
       {/* streamlines */}
       <g>
         {ROWS.map((h) => {
@@ -297,6 +300,7 @@ export const Tunnel: React.FC<{
             filter="url(#glowS)"
           />
         ))}
+      </g>
       {/* glass glare + frame */}
       <path d="M100 1284 L330 736 L420 736 L190 1284 Z" fill="#fff" opacity={0.05} />
       <path d="M640 1284 L870 736 L900 736 L670 1284 Z" fill="#fff" opacity={0.04} />
@@ -304,9 +308,9 @@ export const Tunnel: React.FC<{
       <Plate x={30} y={690} w={1020} h={46} rivets />
       <Plate x={30} y={1284} w={1020} h={46} rivets />
       {/* stall lamp */}
-      <circle cx={960} cy={668} r={26} fill={lamp ? "#ff3b2a" : "#4a1410"} filter={lamp ? "url(#glow)" : undefined} stroke="#120a05" strokeWidth={4} />
-      <Plate x={900} y={688} w={120} h={14} />
-      <text x={870} y={680} textAnchor="end" fontSize={28} fontWeight={900} fill={lamp ? "#ff5a4a" : "#5a2a24"} fontFamily="Montserrat">
+      <circle cx={120} cy={668} r={26} fill={lamp ? "#ff3b2a" : "#4a1410"} filter={lamp ? "url(#glow)" : undefined} stroke="#120a05" strokeWidth={4} />
+      <Plate x={60} y={688} w={120} h={14} />
+      <text x={160} y={680} textAnchor="start" fontSize={28} fontWeight={900} fill={lamp ? "#ff5a4a" : "#5a2a24"} fontFamily="Montserrat">
         STALL
       </text>
       <Plate x={140} y={1330} w={60} h={400} fill="url(#steelH)" />
@@ -390,3 +394,39 @@ export const SceneDefs: React.FC = () => (
     </linearGradient>
   </defs>
 );
+
+/** picture-in-picture: the whole jet, pitched at the same angle as the wing slice */
+export const ContextPanel: React.FC<{ f: number; alpha: number; flap: number; sep: number; op: number }> = ({ f, alpha, flap, sep, op }) => {
+  if (op <= 0) return null;
+  return (
+    <g opacity={op}>
+      <Plate x={700} y={440} w={350} h={230} r={12} />
+      <rect x={714} y={454} width={322} height={168} rx={6} fill="#040a14" />
+      <rect x={714} y={454} width={322} height={168} rx={6} fill="url(#labGrid)" />
+      {[490, 540, 590].map((y, i) => {
+        const x = 1030 - ((f * 6 + i * 70) % 300);
+        return (
+          <g key={y} opacity={0.8}>
+            <line x1={x} y1={y} x2={x - 50} y2={y} stroke={sep > 0.3 && y < 540 ? "#ff5a4a" : "#8fd8ff"} strokeWidth={3} />
+            <path d={`M${x - 50} ${y - 6} L${x - 62} ${y} L${x - 50} ${y + 6} Z`} fill="#8fd8ff" />
+          </g>
+        );
+      })}
+      <g transform={`translate(875 545) rotate(${-alpha}) scale(0.27)`}>
+        <Jet f={f} gear={0} />
+        <path d="M70 25 L-150 25 L-250 66 L-120 66 Z" fill="none" stroke="#ffb43c" strokeWidth={10} filter="url(#glowS)" />
+      </g>
+      <text x={724} y={652} fontSize={26} fontWeight={900} fill="#f5e6c8" fontFamily="Montserrat">
+        NOSE UP {Math.round(alpha)}°
+      </text>
+      {flap > 3 && (
+        <text x={1040} y={652} textAnchor="end" fontSize={26} fontWeight={900} fill="#ffb43c" fontFamily="Montserrat">
+          + FLAPS
+        </text>
+      )}
+      <text x={1026} y={476} textAnchor="end" fontSize={18} fontWeight={800} fill="#8fd8ff" fontFamily="Montserrat" opacity={0.8}>
+        ← AIRFLOW
+      </text>
+    </g>
+  );
+};

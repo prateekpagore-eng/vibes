@@ -1,0 +1,91 @@
+{
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lines": [
+    {
+      "id": "hook",
+      "at": 4,
+      "text": "How does a three hundred and fifty tonne jet... stay in the air?"
+    },
+    {
+      "id": "thrust",
+      "at": 132,
+      "text": "First, thrust. Inside the engine..."
+    },
+    {
+      "id": "suck",
+      "at": 203,
+      "text": "Suck! The fan swallows over a tonne of air a second."
+    },
+    {
+      "id": "squeeze",
+      "at": 293,
+      "text": "Squeeze! Crushed to forty times the pressure."
+    },
+    {
+      "id": "bang",
+      "at": 373,
+      "text": "Bang! Fuel burns at over fifteen hundred degrees."
+    },
+    {
+      "id": "blow",
+      "at": 463,
+      "text": "Blow! Hot gas spins the turbine, which spins the fan."
+    },
+    {
+      "id": "bypass",
+      "at": 556,
+      "text": "And ninety percent of the air skips the fire. Fifty tonnes of push."
+    },
+    {
+      "id": "roll",
+      "at": 700,
+      "text": "Thrust builds speed... and speed builds lift."
+    },
+    {
+      "id": "liftoff",
+      "at": 892,
+      "text": "Lift beats weight. We're flying!"
+    },
+    {
+      "id": "slice",
+      "at": 956,
+      "text": "So how does the wing do it? Slice through it."
+    },
+    {
+      "id": "down",
+      "at": 1024,
+      "text": "The wing throws air down, and the air pushes it up."
+    },
+    {
+      "id": "myth",
+      "at": 1112,
+      "text": "Myth busted: the top air doesn't meet up. It arrives first!"
+    },
+    {
+      "id": "speed",
+      "at": 1212,
+      "text": "Double the speed, and you get four times the lift."
+    },
+    {
+      "id": "stall",
+      "at": 1298,
+      "text": "Tilt the nose too high, and the air lets go. Stall!"
+    },
+    {
+      "id": "flaps",
+      "at": 1414,
+      "text": "Nose down, flaps out, and the air holds on again."
+    },
+    {
+      "id": "cruise",
+      "at": 1506,
+      "text": "At thirty-five thousand feet, it cruises at nine hundred."
+    },
+    {
+      "id": "hero",
+      "at": 1604,
+      "text": "Three hundred and fifty tonnes... held up by air."
+    }
+  ]
+}
