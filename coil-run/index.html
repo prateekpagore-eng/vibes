@@ -71,7 +71,7 @@ const L = 640, Y0 = 255, YE = 72, KICK = 7, KLEN = 60;     // ramp length / heig
 const F = 8, R = 9, DECK = 2.6;                              // half-pipe: flat half-width, wall radius, deck
 const COIL_R = 2.2, COIL_W = 3.2, COIL_RI = 0.75;
 const SIM_HZ = 120, DT = 1 / SIM_HZ;
-const SUN = new THREE.Vector3(0.55, 0.78, 0.32).normalize();
+const SUN = new THREE.Vector3(0.55, 0.78, 0.32).normalize(), AY0 = new THREE.Vector3(0, 1, 0);
 
 function rampY(s) { if (s <= 0) return Y0; const u = Math.min(s / L, 1); let y = YE + (Y0 - YE) * Math.pow(1 - u, 1.5); if (s > L - KLEN) { const k = (Math.min(s, L) - (L - KLEN)) / KLEN; y += KICK * k * k; } return y; }
 function rampDY(s) { if (s <= 0) return 0; const u = Math.min(s / L, 1); let d = -(Y0 - YE) * 1.5 * Math.pow(1 - u, 0.5) / L; if (s > L - KLEN) { const k = (Math.min(s, L) - (L - KLEN)) / KLEN; d += 2 * KICK * k / KLEN; } return d; }
@@ -579,73 +579,160 @@ const coil = new THREE.Group();
 }
 scene.add(coil);
 
-/* -------- vehicles (procedural, crushable) */
+/* -------- vehicles (procedural, crushable, breakable) */
 const MAT = {};
 const mat = (c, r = 0.5, m = 0.15) => MAT[c + ':' + r] || (MAT[c + ':' + r] = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }));
-const GLASS = 0x1c2833, TIRE = 0x1b1b1b, CHASSIS = 0x2b2d30;
+const GLASS = 0x1c2833, TIRE = 0x1b1b1b, CHASSIS = 0x2b2d30, CHROME = 0xb8bdc4;
 function buildVehicle(vh) {
   const g = new THREE.Group(), parts = [];
   const box = (w, h, l, x, y, z, c, r, m) => { const geo = new THREE.BoxGeometry(w, h, l, Math.max(2, Math.round(w / 0.7)), Math.max(2, Math.round(h / 0.7)), Math.max(2, Math.round(l / 0.7))).translate(x, y + h / 2, z); const me = new THREE.Mesh(geo, mat(c, r, m)); g.add(me); parts.push(me); return me; };
-  const cyl = (rad, len, x, y, z, c, axis = 'x', seg = 16) => { const geo = new THREE.CylinderGeometry(rad, rad, len, seg, 3); if (axis === 'x') geo.rotateZ(Math.PI / 2); else geo.rotateX(Math.PI / 2); geo.translate(x, y, z); const me = new THREE.Mesh(geo, mat(c, 0.6, 0.2)); g.add(me); parts.push(me); return me; };
-  const wheels = (pairs, rad, track, wd = 0.45) => { for (const z of pairs) for (const sd of [-1, 1]) cyl(rad, wd, sd * track / 2, rad, z, TIRE); };
+  const cyl = (rad, len, x, y, z, c, axis = 'x', seg = 16) => { const geo = new THREE.CylinderGeometry(rad, rad, len, seg, 3); if (axis === 'x') geo.rotateZ(Math.PI / 2); else if (axis === 'z') geo.rotateX(Math.PI / 2); geo.translate(x, y, z); const me = new THREE.Mesh(geo, mat(c, 0.6, 0.2)); g.add(me); parts.push(me); return me; };
+  const B = (m, kind = 'panel') => { m.userData.brk = kind; return m; };     // mark a part as breakable
+  const wheels = (pairs, rad, track, wd = 0.45) => { for (const z of pairs) for (const sd of [-1, 1]) { B(cyl(rad, wd, sd * track / 2, rad, z, TIRE), 'wheel'); B(cyl(rad * 0.55, wd + 0.04, sd * track / 2, rad, z, CHROME), 'hub'); } };
+  const cabBits = (w, y, zf, c) => { B(box(w + 0.1, 0.35, 0.25, 0, y, zf + 0.12, CHROME, 0.3, 0.8)); for (const sd of [-1, 1]) B(box(0.08, 0.45, 0.25, sd * (w / 2 + 0.25), y + 1.5, zf - 0.4, CHASSIS)); };
   let pal;
   switch (vh.kind) {
     case 'bus': pal = [0xf4f4f2, 0x1f5fbf];
-      box(2.55, 2.75, 11.5, 0, 0.45, 0, 0xf4f4f2, 0.35, 0.2); box(2.58, 0.95, 10.6, 0, 1.75, 0.2, GLASS, 0.1, 0.5); box(2.6, 0.22, 11.52, 0, 1.2, 0, 0x1f5fbf);
-      wheels([3.8, -3.6], 0.52, 2.2); break;
+      for (const [z0, l, brk] of [[3.85, 3.8, 1], [0, 3.9, 0], [-3.85, 3.8, 1]]) {
+        const parts3 = [box(2.55, 2.75, l - 0.02, 0, 0.45, z0, 0xf4f4f2, 0.35, 0.2), box(2.58, 0.95, l - 0.1, 0, 1.75, z0, GLASS, 0.1, 0.5), box(2.6, 0.22, l, 0, 1.2, z0, 0x1f5fbf)];
+        if (brk) parts3.forEach(m => B(m, 'section' + Math.sign(z0)));
+      }
+      cabBits(2.55, 0.35, 5.75, 0xf4f4f2); wheels([3.8, -3.6], 0.52, 2.2); break;
     case 'boxtruck': pal = [0xd6302b, 0xf1f1f1];
-      box(2.3, 2.3, 2.2, 0, 0.7, 2.8, 0xd6302b, 0.4, 0.25); box(2.2, 0.8, 0.06, 0, 1.9, 3.92, GLASS, 0.1, 0.5); box(2.4, 2.8, 5.0, 0, 0.9, -1.0, 0xf1f1f1, 0.6); box(1.0, 0.5, 7.2, 0, 0.45, 0, CHASSIS);
-      wheels([2.7, -2.4], 0.5, 2.0); break;
+      B(box(2.3, 2.3, 2.2, 0, 0.7, 2.8, 0xd6302b, 0.4, 0.25), 'cab'); B(box(2.2, 0.8, 0.06, 0, 1.9, 3.92, GLASS, 0.1, 0.5), 'cab'); B(box(2.4, 2.8, 5.0, 0, 0.9, -1.0, 0xf1f1f1, 0.6), 'cargo'); box(1.0, 0.5, 7.2, 0, 0.45, 0, CHASSIS);
+      cabBits(2.3, 0.4, 3.9, 0xd6302b); wheels([2.7, -2.4], 0.5, 2.0); break;
     case 'semi': pal = [0xf2f2f2, 0x9aa1a8, CHASSIS];
-      box(2.5, 2.6, 2.4, 0, 0.9, 2.0, 0xf2f2f2, 0.3, 0.3); box(2.35, 1.0, 0.06, 0, 2.15, 3.22, GLASS, 0.1, 0.5); box(2.5, 0.5, 0.3, 0, 0.75, 3.2, 0x9aa1a8, 0.3, 0.8);
-      box(1.1, 0.6, 6.6, 0, 0.6, -0.1, CHASSIS); cyl(0.38, 1.2, 0.95, 0.85, 0.1, 0x9aa1a8, 'z'); cyl(0.38, 1.2, -0.95, 0.85, 0.1, 0x9aa1a8, 'z');
-      box(1.6, 0.15, 1.6, 0, 1.2, -2.0, 0x444444); wheels([2.0, -1.6, -2.9], 0.55, 2.1, 0.5); break;
+      B(box(2.5, 2.6, 2.4, 0, 0.9, 2.0, 0xf2f2f2, 0.3, 0.3), 'cab'); B(box(2.35, 1.0, 0.06, 0, 2.15, 3.22, GLASS, 0.1, 0.5), 'cab'); B(box(2.5, 0.5, 0.3, 0, 0.75, 3.2, 0x9aa1a8, 0.3, 0.8));
+      box(1.1, 0.6, 6.6, 0, 0.6, -0.1, CHASSIS); B(cyl(0.38, 1.2, 0.95, 0.85, 0.1, 0x9aa1a8, 'z')); B(cyl(0.38, 1.2, -0.95, 0.85, 0.1, 0x9aa1a8, 'z'));
+      for (const sd of [-1, 1]) B(cyl(0.1, 1.8, sd * 1.0, 4.1, 0.7, CHROME, 'y', 8));
+      B(box(1.6, 0.15, 1.6, 0, 1.2, -2.0, 0x444444)); cabBits(2.5, 0.5, 3.2, 0xf2f2f2); wheels([2.0, -1.6, -2.9], 0.55, 2.1, 0.5); break;
     case 'tanker': pal = [0x2f8a3c, 0xf2f2f2, 0x1f4fa8];
-      box(2.5, 2.5, 2.3, 0, 0.8, 3.7, 0x2f8a3c, 0.4, 0.25); box(2.3, 0.9, 0.06, 0, 2.0, 4.86, GLASS, 0.1, 0.5); box(1.0, 0.5, 10, 0, 0.45, 0, CHASSIS);
-      cyl(1.3, 7.2, 0, 2.25, -1.2, 0xf2f2f2, 'z', 20); cyl(1.32, 2.0, 0, 2.25, -1.2, 0x1f4fa8, 'z', 20);
-      wheels([3.7, -2.5, -3.8], 0.52, 2.1); break;
+      B(box(2.5, 2.5, 2.3, 0, 0.8, 3.7, 0x2f8a3c, 0.4, 0.25), 'cab'); B(box(2.3, 0.9, 0.06, 0, 2.0, 4.86, GLASS, 0.1, 0.5), 'cab'); box(1.0, 0.5, 10, 0, 0.45, 0, CHASSIS);
+      B(cyl(1.3, 7.2, 0, 2.25, -1.2, 0xf2f2f2, 'z', 20), 'tank'); B(cyl(1.32, 2.0, 0, 2.25, -1.2, 0x1f4fa8, 'z', 20), 'tank');
+      cabBits(2.5, 0.4, 4.85, 0x2f8a3c); wheels([3.7, -2.5, -3.8], 0.52, 2.1); break;
     case 'flatbed': pal = [0x1d3fa0, 0x8d8f93];
-      box(2.5, 2.5, 2.3, 0, 0.8, 3.9, 0x1d3fa0, 0.35, 0.3); box(2.3, 0.9, 0.06, 0, 2.0, 5.06, GLASS, 0.1, 0.5); box(2.5, 0.45, 7.6, 0, 0.9, -1.2, 0x1d3fa0, 0.5);
-      box(2.2, 1.3, 3.0, 0, 1.35, -0.4, 0x8d8f93, 0.7); box(2.2, 1.1, 2.6, 0, 1.35, -3.4, 0x8d8f93, 0.7); wheels([3.9, -2.6, -3.9], 0.52, 2.1); break;
+      B(box(2.5, 2.5, 2.3, 0, 0.8, 3.9, 0x1d3fa0, 0.35, 0.3), 'cab'); B(box(2.3, 0.9, 0.06, 0, 2.0, 5.06, GLASS, 0.1, 0.5), 'cab'); box(2.5, 0.45, 7.6, 0, 0.9, -1.2, 0x1d3fa0, 0.5);
+      B(box(2.2, 1.3, 3.0, 0, 1.35, -0.4, 0x8d8f93, 0.7)); B(box(2.2, 1.1, 2.6, 0, 1.35, -3.4, 0x8d8f93, 0.7)); cabBits(2.5, 0.4, 5.05, 0x1d3fa0); wheels([3.9, -2.6, -3.9], 0.52, 2.1); break;
     case 'loader': pal = [0xc81f1f, 0x222222, 0xf2c200];
-      box(2.5, 1.5, 4.6, 0, 1.0, -0.6, 0xc81f1f, 0.45, 0.2); box(1.7, 1.6, 1.7, 0, 2.5, 0.2, GLASS, 0.15, 0.4); box(1.8, 0.15, 1.8, 0, 4.1, 0.2, 0xc81f1f);
-      box(0.25, 0.4, 2.6, 0.9, 1.4, 2.4, 0xc81f1f); box(0.25, 0.4, 2.6, -0.9, 1.4, 2.4, 0xc81f1f); box(3.0, 1.1, 1.0, 0, 0.15, 3.7, 0x2a2a2a, 0.6, 0.4);
+      box(2.5, 1.5, 4.6, 0, 1.0, -0.6, 0xc81f1f, 0.45, 0.2); B(box(1.7, 1.6, 1.7, 0, 2.5, 0.2, GLASS, 0.15, 0.4), 'cab'); B(box(1.8, 0.15, 1.8, 0, 4.1, 0.2, 0xc81f1f), 'cab');
+      B(box(0.25, 0.4, 2.6, 0.9, 1.4, 2.4, 0xc81f1f)); B(box(0.25, 0.4, 2.6, -0.9, 1.4, 2.4, 0xc81f1f)); B(box(3.0, 1.1, 1.0, 0, 0.15, 3.7, 0x2a2a2a, 0.6, 0.4), 'bucket');
       wheels([1.8, -2.0], 1.05, 2.5, 0.75); break;
     case 'dump': pal = [0xf2b705, 0x333333];
-      box(2.4, 2.4, 2.2, 0, 0.8, 2.8, 0xf2b705, 0.4, 0.2); box(2.2, 0.85, 0.06, 0, 1.9, 3.92, GLASS, 0.1, 0.5); box(1.0, 0.5, 7.6, 0, 0.5, 0, CHASSIS);
-      box(2.6, 1.6, 4.6, 0, 1.15, -1.3, 0xf2b705, 0.55, 0.2); wheels([2.8, -1.4, -2.7], 0.55, 2.1, 0.5); break;
+      B(box(2.4, 2.4, 2.2, 0, 0.8, 2.8, 0xf2b705, 0.4, 0.2), 'cab'); B(box(2.2, 0.85, 0.06, 0, 1.9, 3.92, GLASS, 0.1, 0.5), 'cab'); box(1.0, 0.5, 7.6, 0, 0.5, 0, CHASSIS);
+      B(box(2.6, 1.6, 4.6, 0, 1.15, -1.3, 0xf2b705, 0.55, 0.2), 'tipper'); cabBits(2.4, 0.45, 3.9, 0xf2b705); wheels([2.8, -1.4, -2.7], 0.55, 2.1, 0.5); break;
     default: pal = [0xf0f0f0, 0x666666];
-      box(2.0, 1.9, 5.4, 0, 0.4, 0, 0xf0f0f0, 0.3, 0.3); box(1.9, 0.7, 0.06, 0, 1.4, 2.72, GLASS, 0.1, 0.5); box(2.04, 0.6, 3.4, 0, 1.4, -0.6, GLASS, 0.1, 0.5);
-      wheels([1.8, -1.8], 0.38, 1.8); break;
+      box(2.0, 1.9, 5.4, 0, 0.4, 0, 0xf0f0f0, 0.3, 0.3); B(box(1.9, 0.7, 0.06, 0, 1.4, 2.72, GLASS, 0.1, 0.5)); B(box(2.04, 0.6, 3.4, 0, 1.4, -0.6, GLASS, 0.1, 0.5), 'roof');
+      cabBits(2.0, 0.3, 2.7, 0xf0f0f0); wheels([1.8, -1.8], 0.38, 1.8); break;
   }
-  parts.forEach(p => { p.castShadow = p.receiveShadow = true; p.userData.orig = p.geometry.attributes.position.array.slice(); });
+  const c = new THREE.Vector3();
+  parts.forEach(p => {
+    p.castShadow = p.receiveShadow = true;
+    p.geometry.computeBoundingBox(); p.geometry.boundingBox.getCenter(c);
+    p.geometry.translate(-c.x, -c.y, -c.z); p.position.copy(c); p.userData.center = c.clone();
+    const sz = new THREE.Vector3(); p.geometry.boundingBox.getSize(sz); p.userData.size = sz;
+    p.userData.orig = p.geometry.attributes.position.array.slice();
+  });
   g.matrixAutoUpdate = false; scene.add(g);
   return { g, parts, pal, crush: -1 };
 }
 const VMODELS = S.veh.map(vh => { const m = buildVehicle(vh); vh.palette = m.pal; return m; });
+// how strongly the coil's track runs over a point in vehicle-local coords
+function trackInfluence(vi, x, z) {
+  const vh = S.veh[vi], im = S.impacts.find(e => e.i === vi); const off = im ? -im.off : 0;
+  const yaw = vh.yaw, dX = Math.sin(yaw), dZ = -Math.cos(yaw), p0x = -off * Math.cos(yaw), p0z = -off * Math.sin(yaw);
+  const cr = dX * (z - p0z) - dZ * (x - p0x);
+  return { w: 1 - sstep(COIL_W * 0.45, COIL_W * 0.45 + 2.8, Math.abs(cr)), sgn: Math.sign(cr) || 1, dX, dZ };
+}
 function applyCrush(vi, c) {
   const vm = VMODELS[vi], vh = S.veh[vi]; if (Math.abs(vm.crush - c) < 0.004) return; vm.crush = c;
-  const im = S.impacts.find(x => x.i === vi); const off = im ? -im.off : 0;
-  const yaw = vh.yaw, dX = Math.sin(yaw), dZ = -Math.cos(yaw), p0x = -off * Math.cos(yaw), p0z = -off * Math.sin(yaw);
   for (const p of vm.parts) {
-    const o = p.userData.orig, a = p.geometry.attributes.position.array;
+    const o = p.userData.orig, a = p.geometry.attributes.position.array, ce = p.userData.center;
+    const soft = p.userData.brk === 'wheel' || p.userData.brk === 'hub' ? 0.25 : 1;
     for (let i = 0; i < a.length; i += 3) {
-      let x = o[i], y = o[i + 1], z = o[i + 2];
+      let x = o[i] + ce.x, y = o[i + 1] + ce.y, z = o[i + 2] + ce.z;
       if (c > 0) {
-        const rx = x - p0x, rz = z - p0z, d = Math.abs(dX * rz - dZ * rx);
-        const w = 1 - sstep(COIL_W * 0.45, COIL_W * 0.45 + 2.8, d);
-        const sgn = Math.sign(dX * rz - dZ * rx) || 1;
+        const { w, sgn, dX, dZ } = trackInfluence(vi, x, z);
         const hn = hash2(Math.round(x * 7), Math.round(y * 7) * 31 + Math.round(z * 7)) - 0.5, hn2 = hash2(Math.round(z * 7), Math.round(x * 7) + 99) - 0.5;
-        const k = c * w;
-        y = y * (1 - 0.66 * k - 0.12 * c) + hn * 0.5 * k;
-        x += (-dZ * sgn) * 0.45 * k * (y / vh.h) + hn2 * 0.3 * c; z += (dX * sgn) * 0.45 * k * (y / vh.h) + hn * 0.3 * c;
+        const k = c * w * soft;
+        y = y * (1 - 0.66 * k - 0.12 * c * soft) + hn * 0.5 * k;
+        x += (-dZ * sgn) * 0.45 * k * (y / vh.h) + hn2 * 0.3 * c * soft; z += (dX * sgn) * 0.45 * k * (y / vh.h) + hn * 0.3 * c * soft;
       }
-      a[i] = x; a[i + 1] = Math.max(y, 0.02); a[i + 2] = z;
+      a[i] = x - ce.x; a[i + 1] = Math.max(y, 0.02) - ce.y; a[i + 2] = z - ce.z;
     }
     p.geometry.attributes.position.needsUpdate = true; p.geometry.computeVertexNormals();
   }
 }
-
+// vehicle world matrix at sim time t
+function vehMatrix(vi, t, out) {
+  const vh = S.veh[vi], tr = vh.track, ff = clamp(t * 60, 0, tr.s.length - 1.001), k = Math.floor(ff), u = ff - k;
+  const s = lerp(tr.s[k], tr.s[k + 1], u), q = lerp(tr.q[k], tr.q[k + 1], u), h = lerp(tr.h[k], tr.h[k + 1], u), yaw = lerp(tr.yaw[k], tr.yaw[k + 1], u), rl = lerp(tr.roll[k], tr.roll[k + 1], u);
+  const fr = rampFrame(s, mkFrame()), pr = prof(q), ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
+  const Xw = new THREE.Vector3(ca, 0, 0).addScaledVector(fr.U, sa), Yw = new THREE.Vector3(-sa, 0, 0).addScaledVector(fr.U, ca), Zw = new THREE.Vector3().crossVectors(Xw, Yw);
+  out.makeBasis(Xw, Yw, Zw);
+  out.setPosition(fr.P.x + pr.x + Yw.x * h, fr.P.y + fr.U.y * pr.y + Yw.y * h, fr.P.z + fr.U.z * pr.y + Yw.z * h);
+  const m = new THREE.Matrix4(); m.makeRotationY(yaw); out.multiply(m); m.makeRotationZ(rl); out.multiply(m);
+  return out;
+}
+/* -------- breakaway parts: rigid bodies, precomputed (ramp-local position + world orientation) */
+const BREAK = [], V1tmp = new THREE.Vector3();
+{
+  const r = rng(404), VH = 60, LIFE = 9, M = new THREE.Matrix4(), fr = mkFrame();
+  for (const im of S.impacts) {
+    const vi = im.i, vm = VMODELS[vi], tHit = im.t + Math.min(0.12, im.dur * 0.3);
+    vehMatrix(vi, tHit, M);
+    const qv = new THREE.Quaternion().setFromRotationMatrix(M);
+    // groups that detach together (bus sections, cabs, tanks...)
+    const groups = new Map();
+    for (const p of vm.parts) {
+      const kind = p.userData.brk; if (!kind) continue;
+      const ce = p.userData.center, inf = trackInfluence(vi, ce.x, ce.z).w;
+      const key = (kind === 'wheel' || kind === 'hub') ? 'w' + ce.x.toFixed(2) + ce.z.toFixed(2) : kind === 'panel' ? 'p' + parts_id(p) : kind;
+      if (!groups.has(key)) groups.set(key, { kind, parts: [], inf: 0 });
+      const gr = groups.get(key); gr.parts.push(p); gr.inf = Math.max(gr.inf, inf);
+    }
+    for (const gr of groups.values()) {
+      const chance = gr.kind === 'wheel' ? 0.75 : gr.kind === 'panel' ? 0.55 : 0.35 + 0.65 * gr.inf;
+      if (r() > chance) continue;
+      const delay = r() * 0.12 * (1 - gr.inf);
+      // group pivot = mean of part centres
+      const piv = new THREE.Vector3(); gr.parts.forEach(p => piv.add(p.userData.center)); piv.multiplyScalar(1 / gr.parts.length);
+      const pw = piv.clone().applyMatrix4(M);
+      let s = -pw.z; rampFrame(s, fr); let x = pw.x, h = pw.clone().sub(fr.P).dot(fr.U);
+      const away = Math.sign(pw.x - xoff(im.s)) || (r() < 0.5 ? -1 : 1);
+      const heavy = gr.kind === 'tank' || gr.kind.startsWith('section') || gr.kind === 'cargo' || gr.kind === 'tipper';
+      let vs = im.v * (0.25 + 0.55 * r()) * (heavy ? 0.7 : 1), vx = away * (2 + r() * (heavy ? 5 : 10)), vh = (heavy ? 2 : 4) + r() * (heavy ? 5 : 9) * (0.5 + gr.inf);
+      const sz = new THREE.Vector3(); gr.parts.forEach(p => sz.max(p.userData.size));
+      const rest = Math.min(sz.x, sz.y, sz.z) * 0.5;
+      const q = qv.clone();
+      const w = new THREE.Vector3((r() - 0.5), (r() - 0.5), (r() - 0.5)).normalize().multiplyScalar((heavy ? 1.5 : 3) + r() * (heavy ? 3 : 9));
+      if (gr.kind === 'wheel' || gr.kind === 'hub') w.add(new THREE.Vector3(1, 0, 0).applyQuaternion(qv).multiplyScalar(-8 - r() * 8));
+      const n = Math.ceil(LIFE * VH), arr = new Float32Array(n * 7), dq = new THREE.Quaternion(), dt = 1 / VH;
+      let landed = false;
+      for (let i = 0; i < n; i++) {
+        const d = rampDY(s), nn = Math.hypot(1, d);
+        vh -= G * dt; vs += G * (-d / nn) * 0.5 * dt;
+        s += vs * dt; x += vx * dt; h += vh * dt;
+        const fh = floorH(x) + rest;
+        if (h < fh) {
+          h = fh;
+          if (vh < -2.5) { if (heavy || !landed) S.events.push({ t: tHit + delay + i * dt, type: 'clank', s: clamp(-vh / 12, 0.15, 1) * (heavy ? 1 : 0.5) }); }
+          vh = -vh * 0.28; vs *= 0.7; vx *= 0.65; w.multiplyScalar(0.6); landed = true;
+          if (gr.kind !== 'wheel' && gr.kind !== 'hub') w.multiplyScalar(Math.exp(-6 * dt));
+        }
+        if (landed && h <= fh + 0.05) { vs *= Math.exp(-(gr.kind === 'wheel' ? 0.6 : 2.2) * dt); vx *= Math.exp(-2.2 * dt); w.multiplyScalar(Math.exp(-(gr.kind === 'wheel' ? 0.5 : 2.5) * dt)); }
+        if (Math.abs(x) > F + R - 0.6) { x = Math.sign(x) * (F + R - 0.6); vx = -vx * 0.3; }
+        if (s > L - 3) { s = L - 3; vs = 0; }
+        const wl = w.length(); if (wl > 1e-4) { dq.setFromAxisAngle(V1tmp.copy(w).multiplyScalar(1 / wl), wl * dt); q.premultiply(dq); }
+        arr.set([s, x, h, q.x, q.y, q.z, q.w], i * 7);
+      }
+      // offset of each part from the pivot, in vehicle space
+      gr.parts.forEach(p => { p.userData.broken = true; });
+      BREAK.push({ vi, t0: tHit + delay, arr, n, parts: gr.parts.map(p => ({ mesh: p, off: p.userData.center.clone().sub(piv) })), vm });
+      if (heavy || gr.kind === 'cab') S.puffs.push({ t: tHit + delay, x: pw.x, y: pw.y, z: pw.z, size: 4, col: 0xbdb4a2, n: 3, life: 1.8 });
+    }
+  }
+  function parts_id(p) { return p.id; }
+}
 /* -------- debris, dust, trees */
 const DEB = simDebris(S);
 const debMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.35, 0.8), new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3 }), Math.max(1, DEB.length));
@@ -655,33 +742,114 @@ debMesh.castShadow = true; debMesh.frustumCulled = false; scene.add(debMesh);
 const PUFF_POOL = [];
 for (let i = 0; i < 90; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, color: 0xffffff, opacity: 0 })); sp.visible = false; scene.add(sp); PUFF_POOL.push(sp); }
 
-// trees: chunked instancing so both camera + shadow frustum culling work
-function mergeGeos(geos) {
-  const ps = [], ns = [];
-  for (const g0 of geos) { const g = g0.index ? g0.toNonIndexed() : g0; g.computeVertexNormals(); ps.push(...g.attributes.position.array); ns.push(...g.attributes.normal.array); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(ns, 3)); return g;
+// ---- pine trees: procedural needle-card pines near the action, baked impostors elsewhere
+const needleTex = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); const r = rng(31);
+  const env = u => Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 0.6) * (0.6 + 0.4 * (1 - u));
+  // side twigs
+  for (let k = 0; k < 9; k++) {
+    const u0 = 0.12 + k * 0.09, x0 = u0 * 256, sd = k % 2 ? 1 : -1, len = 34 * env(u0) + 6;
+    g.strokeStyle = '#4a3624'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, 64); g.lineTo(x0 + len * 0.7, 64 + sd * len); g.stroke();
+  }
+  // needles
+  for (let i = 0; i < 6500; i++) {
+    const u = Math.pow(r(), 0.85), x = u * 252, e = env(u) * 56 + 4;
+    const sd = r() < 0.5 ? -1 : 1, off = r() * e * 0.85, ang = (0.5 + r() * 0.55) * sd;
+    const y = 64 + sd * off * 0.8, l = 8 + r() * 12;
+    const sh = 0.55 + 0.45 * r(), cg = [Math.round(34 * sh + 10), Math.round(78 * sh + 20), Math.round(30 * sh + 10)];
+    g.strokeStyle = `rgb(${cg[0]},${cg[1]},${cg[2]})`; g.lineWidth = 1.3 + r() * 0.8;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * l, y + Math.sin(ang) * l); g.stroke();
+  }
+  g.strokeStyle = '#3e2e1f'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 60, 252, 64); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+})();
+const barkTex = canvasTex(64, (g, S2) => { const r = rng(32); g.fillStyle = '#5a4130'; g.fillRect(0, 0, S2, S2); for (let i = 0; i < 90; i++) { const v = 50 + r() * 50; g.fillStyle = `rgb(${v + 20},${v},${v - 15})`; g.fillRect(r() * S2, r() * S2, 2 + r() * 4, 8 + r() * 20); } });
+function makePine(seed) {
+  const r = rng(seed), P = [], N = [], UV = [], C = [], I = [];
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const quad = (a, b, c, d, n, shade) => {
+    const base = P.length / 3;
+    for (const [p, uv] of [[a, [0, 0]], [b, [0, 1]], [c, [1, 1]], [d, [1, 0]]]) { P.push(p.x, p.y, p.z); N.push(n.x, n.y, n.z); UV.push(uv[0], uv[1]); C.push(shade, shade, shade); }
+    I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  const whorls = 17;
+  for (let wi = 0; wi < whorls; wi++) {
+    const rel = wi / (whorls - 1), y = 0.17 + 0.79 * Math.pow(rel, 0.95) + (r() - 0.5) * 0.02;
+    const len = 0.05 + 0.3 * Math.pow(1 - rel, 1.05) * (0.85 + r() * 0.3), nb = 7 + Math.floor(r() * 3);
+    for (let b = 0; b < nb; b++) {
+      const az = (b / nb) * Math.PI * 2 + wi * 0.77 + r() * 0.5, droop = -0.18 - 0.4 * (1 - rel) + (r() - 0.5) * 0.15;
+      const dir = v(Math.cos(az) * Math.cos(droop), Math.sin(droop), Math.sin(az) * Math.cos(droop));
+      const side = v(-Math.sin(az), 0, Math.cos(az)), up = new THREE.Vector3().crossVectors(side, dir).normalize();
+      const o = v(0, y, 0), tip = o.clone().addScaledVector(dir, len); tip.y -= len * 0.12;
+      const wd = len * 0.95 + 0.03, n = dir.clone().multiplyScalar(0.6).add(v(0, 0.75, 0)).normalize();
+      const shade = (0.78 + 0.32 * rel) * (0.85 + r() * 0.3);
+      // flat card + vertical card -> volume from any angle
+      for (const ax of [side, up]) {
+        const hw = ax === side ? wd * 0.5 : wd * 0.4;
+        quad(o.clone().addScaledVector(ax, -hw * 0.25), o.clone().addScaledVector(ax, hw * 0.25), tip.clone().addScaledVector(ax, hw), tip.clone().addScaledVector(ax, -hw), n, shade);
+      }
+    }
+  }
+  // leader at the top
+  for (const az of [0, Math.PI / 2]) { const sd = v(Math.cos(az), 0, Math.sin(az)); quad(v(0, 0.93, 0).addScaledVector(sd, -0.035), v(0, 0.93, 0).addScaledVector(sd, 0.035), v(0, 1.02, 0).addScaledVector(sd, 0.008), v(0, 1.02, 0).addScaledVector(sd, -0.008), v(0, 1, 0), 1.05); }
+  // the card texture runs along u (base->tip); rotate uv so twig axis = u
+  const g = new THREE.BufferGeometry();
+  const uv2 = []; for (let i = 0; i < UV.length; i += 2) uv2.push(UV[i], UV[i + 1] === 0 ? 0.08 : 0.92);
+  // map quad corners: (a,b) base edge -> u=0, (c,d) tip edge -> u=1; v across
+  for (let i = 0; i < uv2.length; i += 8) { uv2[i] = 0; uv2[i + 1] = 0.35; uv2[i + 2] = 0; uv2[i + 3] = 0.65; uv2[i + 4] = 1; uv2[i + 5] = 1; uv2[i + 6] = 1; uv2[i + 7] = 0; }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv2, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+  return g;
 }
-const trunkGeo = new THREE.CylinderGeometry(0.014, 0.022, 0.42, 5).translate(0, 0.21, 0);
-const crownGeo = mergeGeos([new THREE.ConeGeometry(0.2, 0.42, 7).translate(0, 0.4, 0), new THREE.ConeGeometry(0.15, 0.36, 7).translate(0, 0.62, 0), new THREE.ConeGeometry(0.095, 0.3, 7).translate(0, 0.84, 0)]);
-const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b4331, roughness: 1 });
-const crownMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+const PINE_GEOS = [makePine(101), makePine(202), makePine(303)];
+const pineMat = new THREE.MeshStandardMaterial({ map: needleTex, alphaTest: 0.36, side: THREE.DoubleSide, vertexColors: true, roughness: 0.92, metalness: 0 });
+const trunkGeo = new THREE.CylinderGeometry(0.0045, 0.02, 1.0, 7, 1).translate(0, 0.5, 0);
+const trunkMat = new THREE.MeshStandardMaterial({ map: barkTex, color: 0xffffff, roughness: 1 });
+// bake an impostor (side view) of a pine into a texture
+const IMP = (() => {
+  const rt = new THREE.WebGLRenderTarget(320, 512, { samples: 4 }); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xcfe6ff, 0x5d7a3a, 1.05)); const dl = new THREE.DirectionalLight(0xfff3e0, 2.4); dl.position.set(0.6, 0.8, 1); sc.add(dl);
+  sc.add(new THREE.Mesh(PINE_GEOS[0], pineMat), new THREE.Mesh(trunkGeo, trunkMat));
+  const cam = new THREE.OrthographicCamera(-0.328, 0.328, 1.03, -0.02, -5, 5); cam.position.set(0, 0, 1); cam.lookAt(0, 0, 0);
+  const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(null); renderer.toneMapping = tm;
+  const P = [], UV = [], I = [];
+  for (let k = 0; k < 3; k++) {
+    const a = k * Math.PI / 3, cx = Math.cos(a) * 0.328, cz = Math.sin(a) * 0.328, b = P.length / 3;
+    P.push(-cx, -0.02, -cz, cx, -0.02, cz, cx, 1.03, cz, -cx, 1.03, -cz); UV.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I);
+  const N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return { geo: g, mat: new THREE.MeshBasicMaterial({ map: rt.texture, alphaTest: 0.5, side: THREE.DoubleSide }) };
+})();
 const TREE_REF = [];
 {
+  // which trees get the full model: anything near the coil's path or the last stretch of ramp
+  const near = new Set(), cell = 50, pts = new Map();
+  const addPt = (x, z) => { const k = Math.floor(x / cell) + ',' + Math.floor(z / cell); (pts.get(k) || pts.set(k, []).get(k)).push([x, z]); };
+  for (let i = S.sLaunchIdx; i < S.n; i += 30) addPt(S.A.px[i], S.A.pz[i]);
+  for (let sx = 380; sx <= L; sx += 20) { addPt(-40, -sx); addPt(40, -sx); }
+  trees.forEach((t, i) => {
+    const cx = Math.floor(t.x / cell), cz = Math.floor(t.z / cell);
+    for (let a = cx - 2; a <= cx + 2; a++) for (let b = cz - 2; b <= cz + 2; b++) for (const [x, z] of pts.get(a + ',' + b) || []) if (Math.hypot(t.x - x, t.z - z) < 85) { near.add(i); return; }
+  });
   const chunks = new Map();
-  trees.forEach((t, i) => { const k = Math.floor(t.x / 160) + ',' + Math.floor(t.z / 160); (chunks.get(k) || chunks.set(k, []).get(k)).push(i); });
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), cA = new THREE.Color(0x24461d), cB = new THREE.Color(0x3d6a2a);
-  for (const list of chunks.values()) {
-    const tm = new THREE.InstancedMesh(trunkGeo, trunkMat, list.length), cm = new THREE.InstancedMesh(crownGeo, crownMat, list.length);
+  trees.forEach((t, i) => { const k = Math.floor(t.x / 200) + ',' + Math.floor(t.z / 200) + (near.has(i) ? 'n' + (i % 3) : 'f'); (chunks.get(k) || chunks.set(k, []).get(k)).push(i); });
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), cA = new THREE.Color(0xb9c9a8), cB = new THREE.Color(0xffffff);
+  for (const [key, list] of chunks) {
+    const isNear = key.includes('n'), meshes = [];
+    if (isNear) meshes.push(new THREE.InstancedMesh(PINE_GEOS[+key.slice(-1)], pineMat, list.length), new THREE.InstancedMesh(trunkGeo, trunkMat, list.length));
+    else meshes.push(new THREE.InstancedMesh(IMP.geo, IMP.mat, list.length));
     list.forEach((ti, j) => {
-      const t = trees[ti]; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t.rot); m.compose(new THREE.Vector3(t.x, t.y - 0.3, t.z), q, new THREE.Vector3(t.h, t.h, t.h));
-      tm.setMatrixAt(j, m); cm.setMatrixAt(j, m); c.copy(cA).lerp(cB, t.hue); cm.setColorAt(j, c);
-      if (t.hit >= 0) TREE_REF.push({ t, tm, cm, j });
+      const t = trees[ti]; q.setFromAxisAngle(AY0, t.rot); m.compose(new THREE.Vector3(t.x, t.y - 0.3, t.z), q, new THREE.Vector3(t.h * 0.95, t.h, t.h * 0.95));
+      c.copy(cA).lerp(cB, t.hue);
+      for (const me of meshes) { me.setMatrixAt(j, m); if (me.material !== trunkMat) me.setColorAt(j, c); }
+      if (t.hit >= 0) TREE_REF.push({ t, meshes, j });
     });
-    tm.computeBoundingSphere(); cm.computeBoundingSphere();
-    // expand bounds a little for falling trees
-    tm.boundingSphere && (tm.boundingSphere.radius += 25); cm.boundingSphere && (cm.boundingSphere.radius += 25);
-    tm.castShadow = cm.castShadow = true; scene.add(tm, cm);
+    for (const me of meshes) { me.computeBoundingSphere(); me.boundingSphere.radius += 25; me.castShadow = true; me.receiveShadow = isNear; scene.add(me); }
   }
+  window.TREE_COUNTS = { near: near.size, far: trees.length - near.size };
 }
 
 /* ================================================================ sampling helpers */
@@ -691,7 +859,7 @@ function sIdx(t) { const f = clamp(t * SIM_HZ - 1, 0, S.n - 1.001); const i = Ma
 const at = (arr, i, f) => lerp(arr[i], arr[Math.min(i + 1, S.n - 1)], f);
 
 const fr0 = mkFrame(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4();
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 const elTitle = document.getElementById('title'), elEnd = document.getElementById('end');
 document.getElementById('stV').textContent = S.impacts.length;
 document.getElementById('stS').textContent = Math.round(S.topV * 3.6) + ' km/h';
@@ -711,19 +879,29 @@ function renderAt(tau) {
 
   // ---- vehicles
   S.veh.forEach((vh, vi) => {
-    const tr = vh.track, ff = clamp(t * 60, 0, tr.s.length - 1.001), k = Math.floor(ff), u = ff - k;
-    const s = lerp(tr.s[k], tr.s[k + 1], u), q = lerp(tr.q[k], tr.q[k + 1], u), h = lerp(tr.h[k], tr.h[k + 1], u), yaw = lerp(tr.yaw[k], tr.yaw[k + 1], u), rl = lerp(tr.roll[k], tr.roll[k + 1], u);
-    rampFrame(s, fr0); const pr = prof(q);
-    const ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
-    const Xw = V1.set(ca, 0, 0).addScaledVector(fr0.U, sa), Yw = V2.set(-sa, 0, 0).addScaledVector(fr0.U, ca), Zw = new THREE.Vector3().crossVectors(Xw, Yw);
-    M4.makeBasis(Xw, Yw, Zw);
-    M4.setPosition(fr0.P.x + pr.x + Yw.x * h, fr0.P.y + fr0.U.y * pr.y + Yw.y * h, fr0.P.z + fr0.U.z * pr.y + Yw.z * h);
-    M5.makeRotationY(yaw); M4.multiply(M5); M5.makeRotationZ(rl); M4.multiply(M5);
-    vh.ti >= 0 && t >= vh.ti ? null : null;
+    vehMatrix(vi, t, M4);
     VMODELS[vi].g.matrix.copy(M4); VMODELS[vi].g.matrixWorldNeedsUpdate = true;
     const im = S.impacts.find(x => x.i === vi);
     applyCrush(vi, im ? sstep(im.t, im.t + Math.max(0.22, im.dur * 0.6), t) : 0);
   });
+  // ---- breakaway parts
+  for (const bk of BREAK) {
+    const live = t >= bk.t0;
+    if (live) {
+      const ii = Math.min(Math.floor((t - bk.t0) * 60), bk.n - 1) * 7, a = bk.arr;
+      rampFrame(a[ii], fr0);
+      const pos = V2.copy(fr0.P); pos.x += a[ii + 1]; pos.addScaledVector(fr0.U, a[ii + 2]);
+      tmpQ.set(a[ii + 3], a[ii + 4], a[ii + 5], a[ii + 6]);
+      for (const pp of bk.parts) {
+        const m = pp.mesh;
+        if (m.parent !== scene) { scene.add(m); m.matrixAutoUpdate = false; }
+        V1.copy(pp.off).applyQuaternion(tmpQ).add(pos);
+        m.matrix.compose(V1, tmpQ, ONE); m.matrixWorldNeedsUpdate = true;
+      }
+    } else {
+      for (const pp of bk.parts) { const m = pp.mesh; if (m.parent !== bk.vm.g) { bk.vm.g.add(m); m.matrixAutoUpdate = true; m.position.copy(m.userData.center); m.quaternion.identity(); } }
+    }
+  }
 
   // ---- debris
   const dm = new THREE.Matrix4(), dq = new THREE.Quaternion(), de = new THREE.Euler(), dp = new THREE.Vector3(), dsc = new THREE.Vector3();
@@ -745,8 +923,8 @@ function renderAt(tau) {
   for (const ref of TREE_REF) {
     const tr = ref.t, a = clamp((t - tr.hit) / 1.15, 0, 1), ang = a * a * 1.42;
     ax.set(tr.fz, 0, -tr.fx).normalize(); tq.setFromAxisAngle(ax, ang); ty.setFromAxisAngle(AY, tr.rot); tq.multiply(ty);
-    tmx.compose(new THREE.Vector3(tr.x, tr.y - 0.3, tr.z), tq, new THREE.Vector3(tr.h, tr.h, tr.h));
-    ref.tm.setMatrixAt(ref.j, tmx); ref.cm.setMatrixAt(ref.j, tmx); touched.add(ref.tm); touched.add(ref.cm);
+    tmx.compose(new THREE.Vector3(tr.x, tr.y - 0.3, tr.z), tq, new THREE.Vector3(tr.h * 0.95, tr.h, tr.h * 0.95));
+    for (const me of ref.meshes) { me.setMatrixAt(ref.j, tmx); touched.add(me); }
   }
   touched.forEach(m => m.instanceMatrix.needsUpdate = true);
 
