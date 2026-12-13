@@ -1,7 +1,7 @@
 import React from "react";
 import { loadFont } from "@remotion/fonts";
 import { staticFile } from "remotion";
-import { BEATS } from "./beats";
+import { BEATS, Beat } from "./beats";
 import { outBack, prog, rand } from "./lib";
 
 export const fontFamily = "Montserrat";
@@ -19,12 +19,13 @@ const grad = (top: string, bottom: string): React.CSSProperties => ({
 });
 
 const WHITE = grad("#ffffff", "#c9c2b8");
-const accentGrad = (c: string) => (c === "#8fd8ff" ? grad("#e2f7ff", "#55b8f0") : grad("#ffe58a", "#ff9d1c"));
+const accentGrad = (c: string) =>
+  c === "#8fd8ff" ? grad("#e2f7ff", "#55b8f0") : c === "#ff5a4a" ? grad("#ffc2b5", "#ff3b2a") : grad("#ffe58a", "#ff9d1c");
 
-export const Captions: React.FC<{ f: number }> = ({ f }) => {
+export const Captions: React.FC<{ f: number; beats?: Beat[] }> = ({ f, beats = BEATS }) => {
   return (
     <>
-      {BEATS.map((b, i) => {
+      {beats.map((b, i) => {
         if (f < b.from || f >= b.to) return null;
         const inP = prog(f, b.from, b.from + 9, outBack);
         const outP = 1 - prog(f, b.to - 7, b.to);
@@ -50,8 +51,8 @@ export const Captions: React.FC<{ f: number }> = ({ f }) => {
             }}
           >
             <div style={{ fontSize: b.hook ? 64 : 64, letterSpacing: 1, ...WHITE }}>{b.setup}</div>
-            <div style={{ fontSize: b.hook ? 140 : 70, marginTop: b.hook ? -4 : 2, ...accentGrad(b.accent!) }}>{b.payoff}</div>
-            {b.hook && <div style={{ fontSize: 58, marginTop: -2, ...WHITE }}>FROM ONE BLOCK OF BUTTER</div>}
+            <div style={{ fontSize: b.payoffSize ?? (b.hook ? 140 : 70), marginTop: b.hook ? -4 : 2, ...accentGrad(b.accent!) }}>{b.payoff}</div>
+            {b.sub && <div style={{ fontSize: 58, marginTop: -2, ...WHITE }}>{b.sub}</div>}
           </div>
         );
       })}
@@ -67,7 +68,9 @@ export const Counter: React.FC<{
   badge: number;
   badgeText: string;
   burstT: number;
-}> = ({ value, label, pop, op, badge, badgeText, burstT }) => (
+  danger?: boolean;
+  prefix?: string;
+}> = ({ value, label, pop, op, badge, badgeText, burstT, danger, prefix = "" }) => (
   <div style={{ position: "absolute", top: 1350, left: 0, width: 1080, textAlign: "center", fontFamily, opacity: op }}>
     <div
       style={{
@@ -103,7 +106,9 @@ export const Counter: React.FC<{
       </svg>
     )}
     <div style={{ position: "relative", transform: `scale(${1 + 0.25 * pop})`, filter: "drop-shadow(0 0 2px #2a1204) drop-shadow(0 6px 0 #2a1204) drop-shadow(0 0 22px rgba(255,150,40,0.75))" }}>
-      <span style={{ fontSize: 128, fontWeight: 900, ...grad("#ffe9a8", "#ff8a1c") }}>{value.toLocaleString("en-US")}</span>
+      <span style={{ fontSize: 128, fontWeight: 900, ...(danger ? grad("#ffc2b5", "#ff2a1a") : grad("#ffe9a8", "#ff8a1c")) }}>{prefix}
+        {value.toLocaleString("en-US")}
+      </span>
       {badge > 0 && (
         <span
           style={{
@@ -261,6 +266,45 @@ export const FollowPill: React.FC<{ f: number; from: number; to: number }> = ({ 
           )}
         </div>
       </div>
+    </div>
+  );
+};
+
+/** speedometer-style dial */
+export const Gauge: React.FC<{ f: number; from: number; to: number; value: number; max: number; unit: string; x: number; y: number }> = ({
+  f,
+  from,
+  to,
+  value,
+  max,
+  unit,
+  x,
+  y,
+}) => {
+  if (f < from - 2 || f > to + 12) return null;
+  const op = prog(f, from - 2, from + 6) * (1 - prog(f, to + 2, to + 12));
+  const sc = 0.6 + 0.4 * prog(f, from - 2, from + 8, outBack);
+  const a = (-210 + 240 * Math.min(1, value / max)) * (Math.PI / 180);
+  return (
+    <div style={{ position: "absolute", left: x - 95, top: y - 95, width: 190, height: 190, opacity: op, transform: `scale(${sc})`, fontFamily }}>
+      <svg width={190} height={190} style={{ overflow: "visible", filter: "drop-shadow(0 8px 10px rgba(0,0,0,.6))" }}>
+        <circle cx={95} cy={95} r={92} fill="#e9e6e2" stroke="#120a05" strokeWidth={4} />
+        <circle cx={95} cy={95} r={82} fill="#15181d" />
+        {Array.from({ length: 13 }).map((_, i) => {
+          const t = ((-210 + 20 * i) * Math.PI) / 180;
+          return (
+            <line key={i} x1={95 + Math.cos(t) * 64} y1={95 + Math.sin(t) * 64} x2={95 + Math.cos(t) * 76} y2={95 + Math.sin(t) * 76} stroke={i > 10 ? "#ff5a4a" : "#f5e6c8"} strokeWidth={i % 2 ? 2 : 4} />
+          );
+        })}
+        <line x1={95} y1={95} x2={95 + Math.cos(a) * 66} y2={95 + Math.sin(a) * 66} stroke="#ffb43c" strokeWidth={6} strokeLinecap="round" />
+        <circle cx={95} cy={95} r={10} fill="#ffb43c" />
+        <text x={95} y={140} textAnchor="middle" fontSize={30} fontWeight={900} fill="#fff" fontFamily={fontFamily}>
+          {Math.round(value)}
+        </text>
+        <text x={95} y={160} textAnchor="middle" fontSize={14} fontWeight={800} fill="#ffb43c" fontFamily={fontFamily}>
+          {unit}
+        </text>
+      </svg>
     </div>
   );
 };

@@ -38,7 +38,7 @@ const Column: React.FC<{ x: number; y0: number; y1: number; w?: number }> = ({ x
   </g>
 );
 
-const Window: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => (
+export const Window: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => (
   <g>
     {/* moonlight spill on the wall */}
     <ellipse cx={x + w / 2} cy={y + h / 2} rx={w * 1.3} ry={h * 1.1} fill="url(#moonSpill)" />

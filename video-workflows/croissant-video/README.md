@@ -36,3 +36,25 @@ In a sandbox without Chrome downloads, add `--browser-executable=<path to chrome
 - Times are compressed on screen. The fridge rest happens between *each* fold in practice, and the "3 days" counts
   the overnight dough rest and the overnight chill.
 - Font: Montserrat (SIL Open Font License), bundled in `public/`.
+
+---
+
+# Plane Short: "How does a 400-tonne jet stay in the air?"
+
+A second composition (`PlaneShort`) built from the same kit: the camera, captions, counter, effects and materials are
+reused, and only `src/plane/` is new.
+
+**Beats:** take-off roll (lift climbs as v², 8 → 400 t) → lift-off → wind tunnel (≈350 t of air thrown down per second) →
+"equal transit" myth busted → double the speed, ×4 the lift → stall (flow separates) → nose down, flaps out → cruise at
+35,000 ft and 900 km/h → loop.
+
+```bash
+npx remotion render PlaneShort out/plane-short.mp4 --crf=18
+python3 tools/make_plane_soundtrack.py public/plane-soundtrack.wav
+```
+
+**Accuracy notes**
+- Lift ∝ speed²: the runway counter is computed as 400 × (v / 290 km/h)².
+- ≈350 t/s is a momentum-theory estimate for a 747-sized jet at take-off (ρ × V × π b²/4). It's an order of magnitude, not a spec.
+- The streamlines are an illustrative model built on real airfoil geometry (NACA 4-digit shape), not CFD.
+- The cruise caption simplifies things: lift ∝ ρv², and at altitude the wing also flies at a different angle and without flaps.
