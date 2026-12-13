@@ -8,11 +8,18 @@ export const fontFamily = "Montserrat";
 // Montserrat variable font (OFL), bundled locally so renders work offline
 loadFont({ family: fontFamily, url: staticFile("montserrat-latin.woff2"), weight: "100 900" });
 
-const stroke = (px: number, c = "#1a0f08"): React.CSSProperties => ({
-  WebkitTextStroke: `${px}px ${c}`,
-  paintOrder: "stroke fill",
-  textShadow: `0 6px 0 ${c}, 0 10px 24px rgba(0,0,0,0.6)`,
+// Embossed caption look: thin dark outline + hard drop + soft shadow (no thick cartoon stroke)
+const emboss = "drop-shadow(0 0 1.5px #120a05) drop-shadow(0 0 1.5px #120a05) drop-shadow(0 5px 0 #120a05) drop-shadow(0 10px 14px rgba(0,0,0,0.7))";
+
+const grad = (top: string, bottom: string): React.CSSProperties => ({
+  background: `linear-gradient(180deg, ${top} 0%, ${top} 35%, ${bottom} 100%)`,
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
 });
+
+const WHITE = grad("#ffffff", "#c9c2b8");
+const accentGrad = (c: string) => (c === "#8fd8ff" ? grad("#e2f7ff", "#55b8f0") : grad("#ffe58a", "#ff9d1c"));
 
 export const Captions: React.FC<{ f: number }> = ({ f }) => {
   return (
@@ -22,7 +29,7 @@ export const Captions: React.FC<{ f: number }> = ({ f }) => {
         const inP = prog(f, b.from, b.from + 9, outBack);
         const outP = 1 - prog(f, b.to - 7, b.to);
         const op = Math.min(prog(f, b.from, b.from + 5), outP);
-        const scale = 0.8 + 0.2 * inP;
+        const scale = 0.85 + 0.15 * inP;
         // the first beat is visible at full strength on frame 0 (loop point)
         const isStart = b.from === 0;
         return (
@@ -30,7 +37,7 @@ export const Captions: React.FC<{ f: number }> = ({ f }) => {
             key={i}
             style={{
               position: "absolute",
-              top: b.hook ? 200 : 250,
+              top: b.hook ? 210 : 255,
               left: 0,
               width: 1080,
               textAlign: "center",
@@ -38,22 +45,13 @@ export const Captions: React.FC<{ f: number }> = ({ f }) => {
               fontWeight: 900,
               opacity: isStart ? outP : op,
               transform: `scale(${isStart ? 1 : scale})`,
-              lineHeight: 1.02,
+              lineHeight: 1.05,
+              filter: emboss,
             }}
           >
-            <div style={{ fontSize: b.hook ? 62 : 66, color: "#fff", ...stroke(14) }}>{b.setup}</div>
-            <div
-              style={{
-                fontSize: b.hook ? 138 : 74,
-                color: b.accent,
-                marginTop: b.hook ? 0 : 6,
-                letterSpacing: b.hook ? 2 : 0,
-                ...stroke(b.hook ? 20 : 14),
-              }}
-            >
-              {b.payoff}
-            </div>
-            {b.hook && <div style={{ fontSize: 50, color: "#fff", ...stroke(12) }}>FROM ONE BLOCK OF BUTTER</div>}
+            <div style={{ fontSize: b.hook ? 64 : 64, letterSpacing: 1, ...WHITE }}>{b.setup}</div>
+            <div style={{ fontSize: b.hook ? 140 : 70, marginTop: b.hook ? -4 : 2, ...accentGrad(b.accent!) }}>{b.payoff}</div>
+            {b.hook && <div style={{ fontSize: 58, marginTop: -2, ...WHITE }}>FROM ONE BLOCK OF BUTTER</div>}
           </div>
         );
       })}
@@ -61,55 +59,81 @@ export const Captions: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-export const Counter: React.FC<{ value: number; label: string; pop: number; op: number; badge: number; badgeText: string }> = ({
-  value,
-  label,
-  pop,
-  op,
-  badge,
-  badgeText,
-}) => (
-  <div style={{ position: "absolute", top: 1345, left: 0, width: 1080, textAlign: "center", fontFamily, opacity: op }}>
+export const Counter: React.FC<{
+  value: number;
+  label: string;
+  pop: number;
+  op: number;
+  badge: number;
+  badgeText: string;
+  burstT: number;
+}> = ({ value, label, pop, op, badge, badgeText, burstT }) => (
+  <div style={{ position: "absolute", top: 1350, left: 0, width: 1080, textAlign: "center", fontFamily, opacity: op }}>
     <div
       style={{
         position: "absolute",
-        left: 290,
-        top: -70,
-        width: 500,
-        height: 300,
-        background: "radial-gradient(closest-side, rgba(255,150,40,0.35), rgba(255,150,40,0))",
+        left: 140,
+        top: -160,
+        width: 800,
+        height: 480,
+        background: "radial-gradient(closest-side, rgba(255,140,40,0.32), rgba(255,140,40,0.08) 60%, rgba(255,140,40,0))",
       }}
     />
-    <div
-      style={{
-        position: "relative",
-        fontSize: 132,
-        fontWeight: 900,
-        color: "#ffb43c",
-        transform: `scale(${1 + 0.28 * pop})`,
-        ...stroke(14, "#3a1a05"),
-        textShadow: "0 0 30px rgba(255,160,40,0.7), 0 8px 0 #3a1a05",
-      }}
-    >
-      {value.toLocaleString("en-US")}
+    {burstT >= 0 && burstT < 18 && (
+      <svg width={1080} height={400} style={{ position: "absolute", left: 0, top: -120 }}>
+        {Array.from({ length: 18 }).map((_, i) => {
+          const a = (i / 18) * Math.PI * 2 + rand(i) * 0.3;
+          const k = burstT / 18;
+          const r0 = 90 + 170 * k;
+          const len = 30 * (1 - k) + 6;
+          return (
+            <line
+              key={i}
+              x1={540 + Math.cos(a) * r0 * 1.5}
+              y1={190 + Math.sin(a) * r0}
+              x2={540 + Math.cos(a) * (r0 + len) * 1.5}
+              y2={190 + Math.sin(a) * (r0 + len)}
+              stroke="#ffe0a0"
+              strokeWidth={5}
+              strokeLinecap="round"
+              opacity={1 - k}
+            />
+          );
+        })}
+      </svg>
+    )}
+    <div style={{ position: "relative", transform: `scale(${1 + 0.25 * pop})`, filter: "drop-shadow(0 0 2px #2a1204) drop-shadow(0 6px 0 #2a1204) drop-shadow(0 0 22px rgba(255,150,40,0.75))" }}>
+      <span style={{ fontSize: 128, fontWeight: 900, ...grad("#ffe9a8", "#ff8a1c") }}>{value.toLocaleString("en-US")}</span>
       {badge > 0 && (
         <span
           style={{
             position: "absolute",
-            marginLeft: 18,
-            marginTop: -6,
-            fontSize: 54,
-            color: "#fff",
+            marginLeft: 16,
+            marginTop: 4,
+            fontSize: 50,
+            fontWeight: 900,
+            fontStyle: "italic",
             opacity: Math.min(1, badge * 3),
-            transform: `translateY(${-30 * (1 - badge)}px)`,
+            transform: `translateY(${-24 * (1 - badge)}px)`,
             display: "inline-block",
+            ...grad("#ffffff", "#ffd27a"),
           }}
         >
           {badgeText}
         </span>
       )}
     </div>
-    <div style={{ position: "relative", fontSize: 36, fontWeight: 800, letterSpacing: 4, color: "#f5e6c8", marginTop: 4, ...stroke(8, "#2a1608") }}>
+    <div
+      style={{
+        position: "relative",
+        fontSize: 34,
+        fontWeight: 800,
+        letterSpacing: 3,
+        marginTop: -6,
+        filter: "drop-shadow(0 0 1.5px #120a05) drop-shadow(0 3px 0 #120a05)",
+        ...WHITE,
+      }}
+    >
       {label}
     </div>
   </div>
@@ -133,8 +157,10 @@ export const Timer: React.FC<{ f: number; from: number; to: number; start: numbe
   const val = Math.ceil(start * (1 - p));
   return (
     <div style={{ position: "absolute", left: x - 85, top: y - 85, width: 170, height: 170, opacity: op, transform: `scale(${sc})`, fontFamily }}>
-      <svg width={170} height={170}>
-        <circle cx={85} cy={85} r={80} fill="#b3261e" stroke="#3a0d08" strokeWidth={6} />
+      <svg width={170} height={170} style={{ overflow: "visible", filter: "drop-shadow(0 8px 10px rgba(0,0,0,.6))" }}>
+        <rect x={72} y={-14} width={26} height={18} rx={4} fill="#d9d4cf" stroke="#3a0d08" strokeWidth={3} />
+        <circle cx={85} cy={85} r={82} fill="#e9e6e2" stroke="#3a0d08" strokeWidth={4} />
+        <circle cx={85} cy={85} r={74} fill="#b3261e" />
         <circle cx={85} cy={85} r={r} fill="#fff" />
         <circle
           cx={85}

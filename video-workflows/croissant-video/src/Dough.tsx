@@ -24,19 +24,12 @@ export const Slab: React.FC<{ x: number; y: number; w: number; h: number; n: num
         Array.from({ length: n }).map((_, i) => (
           <rect key={i} x={x + 7} y={y + sh * (2 * i + 1)} width={Math.max(0, w - 14)} height={sh} fill={BUTTER} />
         ))}
-      <rect x={x + 12} y={y + 3} width={Math.max(0, w - 24)} height={Math.min(5, h * 0.12)} rx={2} fill="#fff" opacity={0.35} />
+      <rect x={x} y={y} width={w} height={h} rx={Math.min(h / 2, 16)} fill="url(#gloss)" />
+      <rect x={x + 12} y={y + 3} width={Math.max(0, w - 24)} height={Math.min(5, h * 0.12)} rx={2} fill="#fff" opacity={0.5} />
+      <rect x={x} y={y} width={w} height={h} rx={Math.min(h / 2, 16)} fill="none" stroke="#5a3a14" strokeOpacity={0.55} strokeWidth={2} />
     </g>
   );
 };
-
-const Pin: React.FC<{ cx: number; cy: number; a: number; opacity: number }> = ({ cx, cy, a, opacity }) => (
-  <g opacity={opacity}>
-    <circle cx={cx} cy={cy} r={34} fill="#b9773f" stroke="#7a4b24" strokeWidth={5} />
-    <circle cx={cx} cy={cy} r={20} fill="none" stroke="#d79a5c" strokeWidth={3} />
-    <line x1={cx} y1={cy} x2={cx + 30 * Math.cos(a)} y2={cy + 30 * Math.sin(a)} stroke="#7a4b24" strokeWidth={5} />
-    <circle cx={cx} cy={cy} r={6} fill="#7a4b24" />
-  </g>
-);
 
 // fold cycles: roll start/end, left flap, right flap, layers before fold
 export const CYCLES = [
@@ -44,6 +37,50 @@ export const CYCLES = [
   { rs: 170, re: 196, fl: [198, 212], fr: [210, 224], n: 3 },
   { rs: 234, re: 260, fl: [262, 276], fr: [274, 288], n: 9 },
 ] as const;
+
+const PARK = { x: 930, y: 1010 };
+const rollerPos = (f: number) => {
+  for (const c of CYCLES) {
+    const startX = 390 + 46;
+    const startY = BENCH_Y - 120 - 46;
+    const endX = 990 - 46;
+    const endY = BENCH_Y - 40 - 46;
+    if (f >= c.rs - 12 && f < c.rs) {
+      const p = prog(f, c.rs - 12, c.rs);
+      return { x: lerp(p, PARK.x, startX), y: lerp(p, PARK.y, startY) - 60 * Math.sin(Math.PI * p) };
+    }
+    if (f >= c.rs && f < c.re) {
+      const p = prog(f, c.rs, c.re);
+      const L = 300 + 600 * p;
+      const T = 36000 / L;
+      return { x: CX - L / 2 + 46 + (L - 92) * p, y: BENCH_Y - T - 46 };
+    }
+    if (f >= c.re && f < c.re + 12) {
+      const p = prog(f, c.re, c.re + 12);
+      return { x: lerp(p, endX, PARK.x), y: lerp(p, endY, PARK.y) };
+    }
+  }
+  return PARK;
+};
+
+/** Steel roller hung from the gantry beam (bench-local coordinates). */
+export const RollerRig: React.FC<{ f: number }> = ({ f }) => {
+  const { x, y } = rollerPos(f);
+  return (
+    <g>
+      <rect x={x - 46} y={770} width={92} height={50} rx={6} fill="url(#steelV)" stroke="#000" strokeOpacity={0.5} strokeWidth={3} />
+      <rect x={x - 12} y={815} width={24} height={Math.max(0, y - 815)} fill="url(#brass)" stroke="#000" strokeOpacity={0.5} strokeWidth={2} />
+      <circle cx={x} cy={y} r={50} fill="url(#steelBall)" stroke="#1d1b1a" strokeWidth={4} />
+      <circle cx={x} cy={y} r={34} fill="none" stroke="#ffffff" strokeOpacity={0.25} strokeWidth={3} />
+      <g transform={`rotate(${(x / 46) * 57.3} ${x} ${y})`}>
+        {[0, 90, 180, 270].map((a) => (
+          <circle key={a} cx={x + 22 * Math.cos((a * Math.PI) / 180)} cy={y + 22 * Math.sin((a * Math.PI) / 180)} r={4} fill="#2a2725" />
+        ))}
+      </g>
+      <circle cx={x} cy={y} r={11} fill="#c9a06a" stroke="#2a2725" strokeWidth={3} />
+    </g>
+  );
+};
 
 const butterY = (g: number) => {
   // gravity fall; lands at g=14. g can be negative (loop pre-roll)
@@ -88,14 +125,7 @@ export const SideDough: React.FC<{ f: number }> = ({ f }) => {
       const L = 300 + 600 * p;
       const T = 36000 / L;
       const x = CX - L / 2;
-      const pinX = x + 30 + (L - 60) * p;
-      const op = prog(f, c.rs - 6, c.rs) * (1 - prog(f, c.re, c.re + 4));
-      return (
-        <g>
-          <Slab x={x} y={BENCH_Y - T} w={L} h={T} n={c.n} />
-          <Pin cx={pinX} cy={BENCH_Y - T - 34} a={pinX / 34} opacity={op} />
-        </g>
-      );
+      return <Slab x={x} y={BENCH_Y - T} w={L} h={T} n={c.n} />;
     }
     if (f < c.fr[1]) {
       const pL = prog(f, c.fl[0], c.fl[1]);
@@ -250,11 +280,14 @@ const HeroTriangle: React.FC<{ roll: number }> = ({ roll }) => {
 
 const Board: React.FC<{ op: number }> = ({ op }) => (
   <g opacity={op}>
-    <rect x={60} y={800} width={960} height={560} rx={28} fill="#7a4e2c" />
+    <rect x={40} y={780} width={1000} height={600} rx={18} fill="url(#steelV)" stroke="#000" strokeOpacity={0.6} strokeWidth={4} />
+    <rect x={40} y={780} width={1000} height={8} rx={4} fill="#fff" opacity={0.25} />
+    <rect x={70} y={808} width={940} height={544} rx={10} fill="#3d2616" />
     {Array.from({ length: 9 }).map((_, i) => (
-      <path key={i} d={`M80 ${830 + i * 60} Q540 ${815 + i * 60 + (i % 2 ? 20 : -10)} 1000 ${832 + i * 60}`} stroke="#6a4224" strokeWidth={4} fill="none" />
+      <path key={i} d={`M80 ${835 + i * 58} Q540 ${822 + i * 58 + (i % 2 ? 18 : -10)} 1000 ${836 + i * 58}`} stroke="#4e321d" strokeWidth={5} fill="none" />
     ))}
-    <rect x={60} y={800} width={960} height={560} rx={28} fill="none" stroke="#5a3519" strokeWidth={8} />
+    <ellipse cx={540} cy={1080} rx={480} ry={300} fill="url(#floorGlow)" />
+    {[60, 1020].map((x) => [800, 1360].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r={7} fill="#d9d4cf" />))}
   </g>
 );
 
@@ -278,38 +311,47 @@ const Wheel: React.FC<{ x: number; y: number; a: number }> = ({ x, y, a }) => (
 );
 
 /* ------------------------------- croissant ------------------------------- */
-export const Croissant: React.FC<{ bake: number; puff: number; half?: "left" | "right" }> = ({ bake, puff, half }) => {
-  const base = mixColor(bake, "#f1d6a2", "#c46f22");
-  const hi = mixColor(bake, "#fbeccc", "#f0a94a");
-  const line = mixColor(bake, "#cfa96d", "#8a4512");
-  const segs = [-3, -2, -1, 1, 2, 3, 0];
+export const Croissant: React.FC<{ bake: number; puff: number; half?: "left" | "right"; glow?: boolean }> = ({ bake, puff, half, glow }) => {
+  const hi = mixColor(bake, "#fff6e2", "#ffd27a");
+  const mid = mixColor(bake, "#f2d7a6", "#d9852b");
+  const lo = mixColor(bake, "#c9a46a", "#7a3409");
+  const line = mixColor(bake, "#b48e57", "#5a2405");
+  const id = `cr${Math.round(bake * 50)}`;
+  const segs = [-3, 3, -2, 2, -1, 1, 0];
   return (
-    <g>
-      <ellipse cx={0} cy={6} rx={190} ry={18} fill="#000" opacity={0.3} />
+    <g filter={glow ? "url(#glow)" : undefined}>
+      <defs>
+        <radialGradient id={id} cx="0.4" cy="0.25" r="0.85">
+          <stop offset="0" stopColor={hi} />
+          <stop offset="0.5" stopColor={mid} />
+          <stop offset="1" stopColor={lo} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={0} cy={8} rx={200} ry={20} fill="#000" opacity={0.45} />
       {segs.map((i) => {
         if (half === "left" && i > 0) return null;
         if (half === "right" && i < 0) return null;
         const t = i / 3;
         const a = Math.abs(t);
-        const rx = 78 * (1 - 0.5 * a) * (1 + 0.1 * puff);
-        const ry = (62 + 22 * puff) * (1 - 0.48 * a);
+        const rx = 76 * (1 - 0.5 * a) * (1 + 0.1 * puff);
+        const ry = (60 + 24 * puff) * (1 - 0.48 * a);
         const x = t * 150;
-        const y = -ry + 34 * a * a;
-        const rot = t * 32;
+        const y = -ry + 36 * a * a;
+        const rot = t * 34;
         return (
           <g key={i} transform={`translate(${x} ${y}) rotate(${rot})`}>
-            <ellipse rx={rx} ry={ry} fill={base} stroke={line} strokeWidth={3} />
-            <ellipse cx={-rx * 0.15} cy={-ry * 0.35} rx={rx * 0.6} ry={ry * 0.35} fill={hi} opacity={0.75} />
-            {[0.35, 0.7].map((k) => (
+            <ellipse rx={rx} ry={ry} fill={`url(#${id})`} stroke={line} strokeWidth={3} />
+            {[0.25, 0.55, 0.8].map((k) => (
               <path
                 key={k}
-                d={`M${-rx * k} ${-ry * Math.sqrt(1 - k * k) * 0.95} Q0 ${ry * (0.2 + 0.25 * puff)} ${rx * k} ${-ry * Math.sqrt(1 - k * k) * 0.95}`}
+                d={`M${-rx * 0.92} ${ry * (k - 0.55)} Q0 ${ry * (k - 0.2) + puff * 6} ${rx * 0.92} ${ry * (k - 0.55)}`}
                 stroke={line}
-                strokeWidth={3 + puff * 2}
+                strokeWidth={2 + puff * 2}
                 fill="none"
-                opacity={0.8}
+                opacity={0.55}
               />
             ))}
+            <ellipse cx={-rx * 0.25} cy={-ry * 0.55} rx={rx * 0.32} ry={ry * 0.13} fill="#fff" opacity={0.35 + 0.35 * bake} />
           </g>
         );
       })}
@@ -319,39 +361,40 @@ export const Croissant: React.FC<{ bake: number; puff: number; half?: "left" | "
 
 /* honeycomb cross-section, drawn in a circle of radius ~250 around (0,0) */
 export const Honeycomb: React.FC = () => {
-  const rings = 8;
+  const holes = [];
+  for (let j = 1; j <= 6; j++) {
+    const k = 1 - j / 7.2;
+    const n = 6 + j * 3;
+    for (let i = 0; i < n; i++) {
+      const a = ((i + rand(j * 31 + i) * 0.6) / n) * Math.PI * 2;
+      const cx = Math.cos(a) * 190 * k;
+      const cy = Math.sin(a) * 125 * k;
+      const rx = 9 + rand(i * 7 + j) * 16 * k + 4;
+      const ry = 4 + rand(i * 3 + j * 5) * 6;
+      const deg = (Math.atan2(cy / 125, cx / 190) * 180) / Math.PI + 90;
+      holes.push(<ellipse key={`${j}-${i}`} cx={cx} cy={cy} rx={rx} ry={ry} transform={`rotate(${deg} ${cx} ${cy})`} fill="url(#holeG)" />);
+    }
+  }
   return (
     <g>
-      <circle r={260} fill="#1b120c" stroke="#ffb43c" strokeWidth={8} />
-      <ellipse rx={220} ry={150} fill="#b5611f" />
-      <ellipse rx={200} ry={132} fill="#6e3a14" />
-      {Array.from({ length: rings }).map((_, j) => {
-        const k = 1 - j / rings;
-        const pts = Array.from({ length: 49 }).map((__, i) => {
-          const a = (i / 48) * Math.PI * 2;
-          const wob = 1 + 0.07 * Math.sin(a * 5 + j * 1.7) + 0.05 * Math.sin(a * 9 + j);
-          return `${Math.cos(a) * 195 * k * wob},${Math.sin(a) * 128 * k * wob}`;
-        });
-        return <polygon key={j} points={pts.join(" ")} fill="none" stroke="#f6d796" strokeWidth={9 - j * 0.5} strokeLinejoin="round" />;
-      })}
-      {Array.from({ length: 46 }).map((_, i) => {
-        const a = rand(i + 3) * Math.PI * 2;
-        const r0 = 0.15 + rand(i + 50) * 0.75;
-        const r1 = r0 + 0.12;
-        return (
-          <line
-            key={i}
-            x1={Math.cos(a) * 195 * r0}
-            y1={Math.sin(a) * 128 * r0}
-            x2={Math.cos(a) * 195 * r1}
-            y2={Math.sin(a) * 128 * r1}
-            stroke="#f6d796"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
-        );
-      })}
-      <ellipse rx={220} ry={150} fill="none" stroke="#8a4512" strokeWidth={14} />
+      <defs>
+        <radialGradient id="crumbG" cx="0.45" cy="0.4">
+          <stop offset="0" stopColor="#fff0c4" />
+          <stop offset="0.7" stopColor="#f2cf86" />
+          <stop offset="1" stopColor="#e0a85a" />
+        </radialGradient>
+        <radialGradient id="holeG" cy="0.35">
+          <stop offset="0" stopColor="#5a2c0c" />
+          <stop offset="1" stopColor="#9a5a24" />
+        </radialGradient>
+      </defs>
+      <circle r={262} fill="#140c08" stroke="url(#brass)" strokeWidth={12} />
+      <ellipse rx={226} ry={156} fill="#7a3409" />
+      <ellipse rx={212} ry={142} fill="url(#crumbG)" />
+      {holes}
+      <ellipse rx={212} ry={142} fill="none" stroke="#b5611f" strokeWidth={10} />
+      <ellipse rx={226} ry={156} fill="none" stroke="#4a1c04" strokeWidth={6} />
+      <ellipse cx={-70} cy={-95} rx={90} ry={18} fill="#fff" opacity={0.18} />
     </g>
   );
 };

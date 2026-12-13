@@ -2,8 +2,8 @@ import React from "react";
 import { AbsoluteFill, Html5Audio, staticFile, useCurrentFrame, Easing } from "remotion";
 import { BENCH_Y, CX, H, W, STATION, camX, lerp, prog, shake, out, outBack, zoomAt } from "./lib";
 import { Defs, World } from "./World";
-import { CYCLES, Croissant, Honeycomb, Knife, SideDough, TopView } from "./Dough";
-import { Burst, Emitter, GodRays, Sparkles } from "./Fx";
+import { CYCLES, Croissant, Honeycomb, Knife, RollerRig, SideDough, TopView } from "./Dough";
+import { Burst, Emitter, GodRays, Grain, Sparkles, Streaks } from "./Fx";
 import { Captions, Counter, FollowPill, Timer } from "./Ui";
 
 /* ---------------- counter model ---------------- */
@@ -14,21 +14,23 @@ const counterState = (f: number) => {
   if (f >= 680 && f < 822) {
     const v = Math.round(lerp(prog(f, 715, 760, (t) => t), 20, 200));
     const pop = f >= 760 && f < 772 ? Math.sin(((f - 760) / 12) * Math.PI) : 0;
-    return { value: v, label: "°C IN THE OVEN", pop, badge: 0, badgeText: "" };
+    return { value: v, label: "°C", pop, badge: 0, badgeText: "", burstT: f - 760 };
   }
   let v = 1;
   let pop = 0;
   let badge = 0;
+  let burstT = -1;
   for (const s of STEPS) {
     if (f >= s.at) {
       v = Math.round(lerp(prog(f, s.at, s.at + 8, (t) => t), s.from, s.to));
       const t = f - s.at;
       if (t < 14) pop = Math.sin((t / 14) * Math.PI);
       if (t < 24) badge = 1 - t / 24;
+      burstT = t;
     }
   }
   if (f >= 1000) v = 1;
-  return { value: v, label: v === 1 ? "BUTTER LAYER" : "BUTTER LAYERS", pop, badge, badgeText: "×3" };
+  return { value: v, label: v === 1 ? "BUTTER LAYER" : "BUTTER LAYERS", pop, badge, badgeText: "×3", burstT };
 };
 
 const counterOpacity = (f: number) => {
@@ -103,6 +105,9 @@ export const CroissantVideo: React.FC = () => {
           <g filter={speed > 4 ? "url(#whip)" : undefined}>
             <g transform={`translate(${-cam} 0)`}>
               <World f={f} heat={heat} temp={temp} />
+              <g transform={`translate(${STATION.bench} 0)`}>
+                <RollerRig f={f} />
+              </g>
             </g>
             {/* loop pre-roll lives on the bench and scrolls in with the world */}
             {f >= 990 && (
@@ -142,10 +147,11 @@ export const CroissantVideo: React.FC = () => {
               )}
               {hero > 0 && (
                 <g opacity={hero} transform={`translate(${CX} ${lerp(hero, 1150, 1120) + 14 * Math.sin(f / 9)}) rotate(${4 * Math.sin(f / 14)}) scale(${lerp(hero, 1.3, 1.75)})`}>
-                  <Croissant bake={1} puff={1} />
+                  <Croissant bake={1} puff={1} glow />
                 </g>
               )}
               <Sparkles f={f} from={930} to={1000} x={CX} y={1060} r={260} />
+              <Streaks f={f} at={872} x={CX} y={BENCH_Y - 80} count={26} seed={3} />
               <Burst f={f} at={872} x={CX} y={BENCH_Y - 90} count={30} color="#d9923d" speed={10} gravity={0.6} life={40} size={9} spread={Math.PI * 1.4} seed={9} />
             </g>
           )}
@@ -166,10 +172,12 @@ export const CroissantVideo: React.FC = () => {
           ))}
           <Burst f={f} at={618} x={CX} y={BENCH_Y - 20} seed={50} count={22} />
           <Emitter f={f} from={330} to={400} every={2} x={540} y={1000} jitterX={420} vx={-1.5} vy={-1.2} life={45} size={6} color="#e6f7ff" />
-          <Emitter f={f} from={735} to={822} every={3} x={540} y={1180} jitterX={300} vy={-4} life={50} size={22} color="#ffffff" seed={77} />
+          <Emitter f={f} from={735} to={822} every={3} x={540} y={1180} jitterX={300} vy={-4} life={50} size={30} color="#ffffff" seed={77} blur />
         </g>
       </svg>
 
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 60% at 50% 55%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.75) 100%)" }} />
+      <Grain f={f} />
       <Timer f={f} from={340} to={395} start={30} unit="MIN" x={880} y={640} />
       <Timer f={f} from={620} to={672} start={120} unit="MIN" x={880} y={640} />
       <FollowPill f={f} from={345} to={420} />

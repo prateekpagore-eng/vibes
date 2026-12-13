@@ -65,7 +65,7 @@ export const Emitter: React.FC<{
   color?: string;
   seed?: number;
   blur?: boolean;
-}> = ({ f, from, to, every, x, y, jitterX = 60, vx = 0, vy = -3, life = 40, size = 10, color = "#fff", seed = 5 }) => {
+}> = ({ f, from, to, every, x, y, jitterX = 60, vx = 0, vy = -3, life = 40, size = 10, color = "#fff", seed = 5, blur }) => {
   const parts = [];
   for (let b = from; b < to; b += every) {
     const t = f - b;
@@ -78,7 +78,7 @@ export const Emitter: React.FC<{
       <circle key={b} cx={px} cy={py} r={size * (0.6 + rand(i + seed) * 0.8) * (0.6 + k)} fill={color} opacity={Math.sin(Math.PI * k) * 0.6} />,
     );
   }
-  return <g>{parts}</g>;
+  return <g filter={blur ? "url(#soft)" : undefined}>{parts}</g>;
 };
 
 export const GodRays: React.FC<{ f: number; x: number; y: number; op: number }> = ({ f, x, y, op }) => {
@@ -127,3 +127,45 @@ export const Sparkles: React.FC<{ f: number; from: number; to: number; x: number
     </g>
   );
 };
+
+/** spark streaks: short glowing lines flying out along their velocity */
+export const Streaks: React.FC<{ f: number; at: number; x: number; y: number; count?: number; seed?: number; color?: string; life?: number }> = ({
+  f,
+  at,
+  x,
+  y,
+  count = 20,
+  seed = 1,
+  color = "#ffd27a",
+  life = 22,
+}) => {
+  const t = f - at;
+  if (t < 0 || t > life) return null;
+  const k = t / life;
+  return (
+    <g filter="url(#glowS)">
+      {Array.from({ length: count }).map((_, i) => {
+        const a = -Math.PI / 2 + (rand(seed * 13 + i) - 0.5) * Math.PI * 1.6;
+        const v = 14 + 18 * rand(seed * 7 + i);
+        const d = v * t * (1 - k * 0.4);
+        const px = x + Math.cos(a) * d;
+        const py = y + Math.sin(a) * d + 0.35 * t * t;
+        const len = 10 + v * 0.9;
+        return (
+          <line key={i} x1={px} y1={py} x2={px - Math.cos(a) * len} y2={py - Math.sin(a) * len + 0.7 * t} stroke={color} strokeWidth={3} strokeLinecap="round" opacity={1 - k} />
+        );
+      })}
+    </g>
+  );
+};
+
+/** animated film grain */
+export const Grain: React.FC<{ f: number }> = ({ f }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.07, mixBlendMode: "overlay" }}>
+    <filter id="grainF">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={f % 30} />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width={1080} height={1920} filter="url(#grainF)" />
+  </svg>
+);
