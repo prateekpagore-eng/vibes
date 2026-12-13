@@ -103,3 +103,20 @@ outward winding via a positive signed volume.
 Game prototypes live in [`game-dev/`](game-dev/). Currently: **Ember Road**, an
 isometric camper-van survival game in 3D (with a pixel-art mode) plus the original 2D prototype. See
 [`game-dev/README.md`](game-dev/README.md).
+
+---
+
+## 500 Tons Steel Coil — `coil-run/`
+
+A procedural three.js re-staging of a viral physics-sim clip: a 500-ton steel
+coil rolls down a giant concrete half-pipe, flattens eight vehicles, launches
+off the lip and tumbles through a pine forest past a bullseye pond.
+
+- Everything is generated in code: terrain, ramp, vehicles, trees, textures.
+  There are no asset files.
+- The physics is a deterministic scripted sim (rolling cylinder on the ramp,
+  ballistic flight, terrain bounces, crushable vehicle meshes, debris, falling
+  trees), with slow-motion on the big hits.
+- `coil-run/index.html` plays live in the browser. `?record` exposes
+  `window.renderAt(seconds)` and `window.VIDEO` (duration, event log), which
+  are used to export a frame-exact MP4 and to synthesize the sound design.
