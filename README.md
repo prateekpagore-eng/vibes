@@ -137,3 +137,30 @@ hero orbit with a tail wag.
   look. There are no brand logos on the studs.
 - `?record` exposes `renderAt(seconds)` and `window.VIDEO` (an event log for
   the snap and whoosh sounds), the same as `coil-run/`.
+
+---
+
+## Taj Mahal: Rising from the Riverbank — `taj-build/`
+
+A 34-second construction time-lapse of the Taj Mahal, built entirely in code
+with no models or photos. Each stage is dated and comes with a fun fact:
+
+1. Foundations, then the plinth with its blind arcade.
+2. The mausoleum: a brick core rises with the white-marble skin chasing it.
+   This is done with per-material clipping planes plus a moving "work surface"
+   cap. The facades have real pishtaq arch openings and procedurally drawn
+   calligraphy bands.
+3. The great dome inside a brick scaffold, which is then torn down (the
+   "vanished overnight" legend).
+4. The gilded finial and the four chhatris.
+5. Four minarets, each leaning about 1.5° outward.
+6. The mosque, guest house, gate and charbagh garden, then the pool fills. It
+   is a real reflection, so the closing shot gets the upside-down dome.
+
+The sun sweeps around during the build to show time passing, then settles
+into golden hour. `?record` exposes `renderAt(seconds)` and `window.VIDEO`
+for video export and the synthesized soundtrack (tanpura drone, bansuri in
+Raag Bhupali, chisel taps, the scaffold collapse).
+
+The dates are approximate. The main tomb was largely complete by about 1643
+and the whole complex by about 1653.
