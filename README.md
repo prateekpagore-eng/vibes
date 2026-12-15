@@ -142,25 +142,24 @@ hero orbit with a tail wag.
 
 ## Taj Mahal: Rising from the Riverbank — `taj-build/`
 
-A 34-second construction time-lapse of the Taj Mahal, built entirely in code
-with no models or photos. Each stage is dated and comes with a fun fact:
+A 40-second Short of the Taj Mahal being built, cut to the merged script in
+`scripts/short-script-format.md`: a hook question, a "you" role-play,
+want → problem → fixes, a test, then the reveal. Everything is built in code,
+with no models or photos.
 
-1. Foundations, then the plinth with its blind arcade.
-2. The mausoleum: a brick core rises with the white-marble skin chasing it.
-   This is done with per-material clipping planes plus a moving "work surface"
-   cap. The facades have real pishtaq arch openings and procedurally drawn
-   calligraphy bands.
-3. The great dome inside a brick scaffold, which is then torn down (the
-   "vanished overnight" legend).
-4. The gilded finial and the four chhatris.
-5. Four minarets, each leaning about 1.5° outward.
-6. The mosque, guest house, gate and charbagh garden, then the pool fills. It
-   is a real reflection, so the closing shot gets the upside-down dome.
+| Time | Beat | On screen |
+|---|---|---|
+| 0–4.5 s | Hook: "…standing for nearly 400 years?" | Flash-forward to the finished Taj at golden hour, then a hard cut |
+| 4.5–8.5 | Want | The empty Yamuna riverbank |
+| 8.5–10.5 | Problem: "…and it sinks." | A ghost of the tomb sinks into the wet soil (a what-if) |
+| 10.5–13.5 | Fix 1: wells packed with stone | Well pits open and fill, then the terrace and plinth rise |
+| 13.5–18.5 | Fix 2: brick walls, marble skin | The brick core rises with the marble chasing it (clipping-plane reveal) |
+| 18.5–23.5 | Spectacle: the scaffold "vanished overnight" | Drum, dome, scaffold teardown, finial, chhatris |
+| 23.5–27 | Minarets tilt outward | Four minarets rise |
+| 27–33 | Test: earthquake | Camera shake, red fall arrows, ghost minarets toppling outward |
+| 33–40 | Reveal: "Congratulations, you just built the Taj Mahal." | Mosque, gate, garden, the pool fills, the reflection shot, the title |
 
-The sun sweeps around during the build to show time passing, then settles
-into golden hour. `?record` exposes `renderAt(seconds)` and `window.VIDEO`
-for video export and the synthesized soundtrack (tanpura drone, bansuri in
-Raag Bhupali, chisel taps, the scaffold collapse).
+The captions are pop-in cards of 2–3 words, with keyword cards set larger
+and in gold. `?record` exposes `renderAt(seconds)` and `window.VIDEO` (the
+event log that drives the synthesized soundtrack).
 
-The dates are approximate. The main tomb was largely complete by about 1643
-and the whole complex by about 1653.

@@ -22,6 +22,10 @@
   .cap .st{font-size:calc(var(--fh)*.026);letter-spacing:.14em;text-transform:uppercase;margin:.35em 0 .5em;font-family:Georgia,serif}
   .cap .rule{width:22%;height:1px;background:linear-gradient(90deg,#e6c27a,transparent);margin-bottom:.6em}
   .cap .fx{font-size:calc(var(--fh)*.02);font-style:italic;line-height:1.35;max-width:92%;opacity:.95}
+  .card{position:absolute;left:5%;right:5%;top:63%;text-align:center;pointer-events:none;opacity:0;color:#fff;
+        font-family:"Inter Display","Inter","Arial Black",Arial,sans-serif;font-weight:800;font-size:calc(var(--fh)*.05);line-height:1.1;letter-spacing:.005em;
+        text-shadow:0 0 .12em rgba(0,0,0,.9),0 .06em .18em rgba(0,0,0,.85),0 0 .5em rgba(0,0,0,.35);transform-origin:50% 60%}
+  .card .kw{color:#ffd54a;font-size:1.28em}
   #replay{position:absolute;right:4%;top:3%;font:700 14px/1 Georgia,serif;padding:10px 15px;border-radius:999px;border:0;background:rgba(255,250,240,.92);color:#2a1d10;cursor:pointer;display:none}
 </style>
 <script type="importmap">{"imports":{
@@ -32,7 +36,7 @@
 <div id="stage"><div id="frame">
   <div class="vig"></div>
   <div class="title" id="title"><h1>TAJ MAHAL</h1><div class="rule"></div><p id="sub">Agra · 1632 – 1653</p></div>
-  <div class="cap" id="cap"><div class="yr" id="yr"></div><div class="st" id="st"></div><div class="rule"></div><div class="fx" id="fx"></div></div>
+  <div class="card" id="card"></div>
   <button id="replay">↻ Replay</button>
 </div></div>
 <script type="module">
@@ -45,7 +49,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + 
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const DURATION = 34;
+const DURATION = 40;
 
 /* ================================================================ renderer */
 const frame = document.getElementById('frame');
@@ -176,13 +180,13 @@ const circleShape = r => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Mat
   scene.add(far);
 }
 // red sandstone terrace that carries the whole riverfront group
-const RT = reveal('terrace', 0, 1.2, 3.0, 3.8, 0.2);
+const RT = reveal('terrace', 0, 1.2, 11.8, 12.3, 0.15);
 { const geo = new THREE.BoxGeometry(300, 1.2, 120).translate(0, 0.6, 0); const uvs = geo.attributes.uv; for (let i = 0; i < uvs.count; i++) uvs.setXY(i, uvs.getX(i) * 30, uvs.getY(i) * 12);
   dual(RT, geo, RT.skin({ map: sandTex, roughness: 0.8 })); }
 
 /* ================================================================ plinth */
 const PL_Y0 = 1.2, PL_H = 7, PL_TOP = PL_Y0 + PL_H, PL_HALF = 47.5;
-const RP = reveal('plinth', PL_Y0, PL_TOP, 3.8, 6.2);
+const RP = reveal('plinth', PL_Y0, PL_TOP, 12.2, 13.5, 0.35);
 {
   const geo = new THREE.BoxGeometry(PL_HALF * 2, PL_H, PL_HALF * 2).translate(0, PL_Y0 + PL_H / 2, 0);
   const uvs = geo.attributes.uv; for (let i = 0; i < uvs.count; i++) uvs.setXY(i, uvs.getX(i) * 12, uvs.getY(i) * 1.5);
@@ -199,7 +203,7 @@ const RP = reveal('plinth', PL_Y0, PL_TOP, 3.8, 6.2);
 
 /* ================================================================ mausoleum (chamfered cube) */
 const B_Y0 = PL_TOP, B_TOP = B_Y0 + WALL_H;
-const RB = reveal('mausoleum', B_Y0, B_Y0 + 36, 6.6, 11.6, 0.9);
+const RB = reveal('mausoleum', B_Y0, B_Y0 + 36, 13.6, 17.8, 0.8);
 const octShape = (() => { const s = new THREE.Shape(); const P = [[S - CH, S], [-(S - CH), S], [-S, S - CH], [-S, -(S - CH)], [-(S - CH), -S], [S - CH, -S], [S, -(S - CH)], [S, S - CH]]; s.moveTo(...P[0]); P.slice(1).forEach(p => s.lineTo(...p)); s.closePath(); return s; })();
 {
   const marbleTrim = RB.skin({ map: marbleTex, roughness: 0.4 });
@@ -238,8 +242,8 @@ const octShape = (() => { const s = new THREE.Shape(); const P = [[S - CH, S], [
 const D_Y0 = B_TOP, D_H = 5, DOME_Y0 = D_Y0 + D_H;
 const DOME_PROF = [[13.6, 0], [15.4, 2.5], [16.8, 6], [17.3, 10], [16.7, 14], [14.6, 18], [11.2, 21.5], [7.2, 24.2], [3.6, 26], [1.6, 27.2], [0.6, 28], [0, 28.4]];
 const domeR = y => { const h = y - DOME_Y0; if (h <= 0) return DOME_PROF[0][0]; for (let i = 1; i < DOME_PROF.length; i++) if (h <= DOME_PROF[i][1]) { const [r0, y0] = DOME_PROF[i - 1], [r1, y1] = DOME_PROF[i]; return lerp(r0, r1, (h - y0) / (y1 - y0)); } return 0.01; };
-const RD = reveal('drum', D_Y0, DOME_Y0, 11.4, 12.4, 0.5);
-const RDome = reveal('dome', DOME_Y0, DOME_Y0 + 28.4, 12.4, 15.0, 0.8);
+const RD = reveal('drum', D_Y0, DOME_Y0, 18.4, 19.0, 0.3);
+const RDome = reveal('dome', DOME_Y0, DOME_Y0 + 28.4, 19.0, 20.9, 0.5);
 {
   const drumG = new THREE.CylinderGeometry(13.6, 13.6, D_H, 64, 1, true).translate(0, D_Y0 + D_H / 2, 0); drumG.attributes.uv.array.forEach((v, j, a) => { if (j % 2 === 0) a[j] = v * 8; });
   dual(RD, drumG, RD.skin({ map: marbleTex, roughness: 0.45 }));
@@ -290,7 +294,7 @@ const SCAF = (() => {
 const MIN_POS = [[-42, -42], [42, -42], [-42, 42], [42, 42]];
 const MIN_H = 40;
 const MINS = MIN_POS.map(([x, z], i) => {
-  const R = reveal('minaret' + i, PL_TOP, PL_TOP + MIN_H + 12, 18.8 + i * 0.35, 21.6 + i * 0.35, 0.6);
+  const R = reveal('minaret' + i, PL_TOP, PL_TOP + MIN_H + 12, 23.6 + i * 0.25, 25.6 + i * 0.25, 0.4);
   const g = new THREE.Group(); g.position.set(x, 0, z);
   // lean outward ~1.5 degrees, away from the tomb
   g.rotation.set(Math.sign(z) * 0.026, 0, -Math.sign(x) * 0.026); scene.add(g);
@@ -333,9 +337,9 @@ function redHall(name, x, z, t0, t1, w = 56, d = 22, h = 13) {
   const cm = cap(R, box); R.caps.at(-1).update = (hh, vis) => { cm.visible = vis && hh < 1.2 + h; cm.position.set(x, hh, z); };
   return g;
 }
-const mosque = redHall('mosque', -108, 0, 22.8, 25.0); mosque.rotation.y = Math.PI / 2;
-const jawab = redHall('jawab', 108, 0, 23.1, 25.3); jawab.rotation.y = -Math.PI / 2;
-const gate = redHall('gate', 0, 352, 23.6, 25.8, 46, 22, 24); gate.rotation.y = Math.PI;
+const mosque = redHall('mosque', -108, 0, 32.6, 34.2); mosque.rotation.y = Math.PI / 2;
+const jawab = redHall('jawab', 108, 0, 32.8, 34.4); jawab.rotation.y = -Math.PI / 2;
+const gate = redHall('gate', 0, 352, 33.0, 34.6, 46, 22, 24); gate.rotation.y = Math.PI;
 
 /* ================================================================ garden: charbagh, pool, cypress */
 const GARDEN = new THREE.Group(); scene.add(GARDEN);
@@ -372,7 +376,52 @@ const TREES = [];
   const r = rng(71);
   for (let z = POOL_Z0 + 6; z < POOL_Z1 - 4; z += 9) { if (Math.abs(z - 190) < 16) continue; for (const sx of [-1, 1]) TREES.push({ geo: cyG, mat: cyM, x: sx * 9.5, z, s: 0.9 + r() * 0.2 }); }
   for (let i = 0; i < 70; i++) { const sx = r() < 0.5 ? -1 : 1; TREES.push({ geo: fG, mat: fM, x: sx * (22 + r() * 118), z: 75 + r() * 240, s: 0.7 + r() * 0.6, y: 4 }); }
-  TREES.forEach((t, i) => { const m = new THREE.Mesh(t.geo, t.mat); m.position.set(t.x, (t.y || 0) * t.s, t.z); m.castShadow = true; scene.add(m); t.m = m; t.tp = 25.0 + (Math.abs(t.z - 62) / 260) * 1.6 + r() * 0.3; });
+  TREES.forEach((t, i) => { const m = new THREE.Mesh(t.geo, t.mat); m.position.set(t.x, (t.y || 0) * t.s, t.z); m.castShadow = true; scene.add(m); t.m = m; t.tp = 34.0 + (Math.abs(t.z - 62) / 260) * 1.2 + r() * 0.25; });
+}
+
+
+/* ================================================================ script set pieces */
+// foundation wells: pits open in the riverbank, then are packed with stone
+const stoneTex = ctex(128, 128, (g, W, H) => { noiseFill(g, W, H, '#8d877c', 40, 21); const r = rng(22); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${60 + r() * 60},${55 + r() * 55},${50 + r() * 50},.6)`; g.beginPath(); g.arc(r() * W, r() * H, 3 + r() * 9, 0, 7); g.fill(); } }, true);
+const WELLS = [];
+{
+  const pitM = new THREE.MeshStandardMaterial({ color: 0x2e241b, roughness: 1 }), stM = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 1 });
+  let k = 0;
+  for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 2; iz++) {
+    const x = ix * 18, z = iz * 18;
+    const pit = new THREE.Mesh(new THREE.CircleGeometry(3.3, 24).rotateX(-Math.PI / 2), pitM); pit.position.set(x, 0.05, z); scene.add(pit);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 1.6, 20), stM); st.position.set(x, -1, z); st.receiveShadow = true; scene.add(st);
+    WELLS.push({ pit, st, t0: 10.6 + k * 0.025, t1: 11.0 + ((ix + 2) * 5 + (iz + 2)) * 0.03 }); k++;
+  }
+}
+// the "what if": a ghost of the finished tomb sinking into wet soil
+const GHOST = new THREE.Group(); scene.add(GHOST);
+{
+  const gm = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.6, transparent: true, opacity: 0.55, emissive: 0x332a1c, emissiveIntensity: 0.25 });
+  const add = g => { const m = new THREE.Mesh(g, gm); GHOST.add(m); return m; };
+  add(new THREE.BoxGeometry(95, 7, 95).translate(0, 3.5, 0));
+  add(new THREE.ExtrudeGeometry(octShape, { depth: 35, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, 7, 0));
+  add(new THREE.CylinderGeometry(13.6, 13.6, 5, 32).translate(0, 44.5, 0));
+  add(new THREE.LatheGeometry(DOME_PROF.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.001), y)), 40).translate(0, 47, 0));
+  for (const [x, z] of MIN_POS) add(new THREE.CylinderGeometry(2.2, 2.9, 42, 12).translate(x, 28, z));
+  GHOST.visible = false;
+}
+// earthquake: red "fall" arrows and ghost minarets toppling outward (away from the tomb)
+const QUAKE = [];
+{
+  const arM = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0, depthTest: false, fog: false });
+  const ghM = new THREE.MeshStandardMaterial({ color: 0xff6b5b, transparent: true, opacity: 0, roughness: 0.7, depthWrite: false });
+  for (const [x, z] of MIN_POS) {
+    const d = new THREE.Vector3(x, 0, z).normalize(), top = new THREE.Vector3(x, PL_TOP + MIN_H + 4, z);
+    const curve = new THREE.QuadraticBezierCurve3(top.clone().addScaledVector(d, 3), top.clone().addScaledVector(d, 22).add(new THREE.Vector3(0, 3, 0)), new THREE.Vector3(x, PL_TOP + 6, z).addScaledVector(d, 34));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 1.0, 8), arM); tube.renderOrder = 10; scene.add(tube);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(2.8, 6, 12), arM); head.renderOrder = 10; scene.add(head);
+    const end = curve.getPoint(1), tan = curve.getTangent(1); head.position.copy(end).addScaledVector(tan, 2.5); head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+    const gh = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.9, MIN_H + 8, 16).translate(0, (MIN_H + 8) / 2, 0), ghM);
+    const piv = new THREE.Group(); piv.position.set(x, PL_TOP, z); piv.add(gh); scene.add(piv);
+    QUAKE.push({ tube, head, piv, axis: new THREE.Vector3(d.z, 0, -d.x).normalize(), idx: tube.geometry.index.count, x, z });
+  }
+  QUAKE.arM = arM; QUAKE.ghM = ghM;
 }
 
 /* ================================================================ dust at the build fronts */
@@ -380,59 +429,90 @@ const dustTex = (() => { const c = document.createElement('canvas'); c.width = c
 const DUST = []; for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xd9c3a2, transparent: true, depthWrite: false, opacity: 0 })); scene.add(s); DUST.push(s); }
 const RADIUS_OF = { plinth: PL_HALF, mausoleum: S, drum: 13.6, dome: null, mosque: 25, jawab: 25, gate: 22 };
 
-/* ================================================================ timeline: captions + camera */
-const CAPS = [
-  [3.6, 6.5, 'c. 1632', 'Foundations', 'Wells packed with rubble steady the riverbank under the plinth.'],
-  [6.6, 11.3, 'c. 1634', 'Brick core, marble skin', 'White marble from Makrana, hauled some 400 km to Agra.'],
-  [11.5, 17.0, 'c. 1638', 'The great dome', 'Legend: the huge brick scaffold vanished overnight, because locals were allowed to keep the bricks.'],
-  [17.1, 18.8, 'c. 1643', 'Finial & chhatris', 'The finial was first cast in gold; today’s is gilded bronze.'],
-  [18.9, 22.6, 'c. 1643', 'Four minarets', 'Each leans slightly outward, so in an earthquake it would fall away from the tomb.'],
-  [22.8, 27.4, 'c. 1653', 'Mosque, gate & gardens', 'Some 20,000 artisans. Over twenty years. A charbagh, the garden of paradise.'],
+/* ================================================================ timeline: script cards + camera */
+// merged script, split into 2-3 word cards; *word = keyword card (bigger, gold)
+const BEATS = [
+  [0.15, 4.45, ['How do you', 'put a mountain', 'of marble', 'on a soft', 'riverbank,', 'and keep it', 'standing', 'for nearly', '*400 years?']],
+  [4.7, 8.45, ['You want', 'a tomb', 'for your queen', 'like nothing', 'on Earth,', 'on the bank', 'of the *Yamuna.']],
+  [8.6, 10.45, ['But build', 'on that', 'wet soil,', 'and it *sinks.']],
+  [10.6, 13.45, ['So first,', 'you sink', 'deep wells', 'and pack them', 'with stone.']],
+  [13.6, 18.35, ['Then you', 'raise brick walls,', 'and wrap them', 'in white marble', 'from *400 km', 'away.']],
+  [18.5, 23.35, ['For the dome,', 'a brick scaffold', 'so huge,', 'legend says', 'it vanished', '*overnight.']],
+  [23.5, 26.95, ['Next,', 'you tilt', 'each minaret', 'slightly', 'outward.']],
+  [27.1, 32.8, ['Whenever', 'an *earthquake', 'hits,', "they'd fall", 'away', 'from the tomb,', 'not onto it.']],
+  [33.0, 37.3, ['Congratulations,', 'you just built', 'the *Taj Mahal.']],
 ];
+const CARDS = [];
+for (const [t0, t1, cards] of BEATS) {
+  const w = cards.map(c => c.replace('*', '').split(' ').length + 1), tot = w.reduce((a, b) => a + b, 0); let t = t0;
+  cards.forEach((c, i) => { const d = (t1 - t0) * w[i] / tot; CARDS.push({ t0: t, t1: t + d, html: c.replace(/\*(\S+)/, '<span class="kw">$1</span>') }); t += d; });
+}
+const HOOK_CUT = 4.5;
+const HOOK_KEYS = [[0, [0, 30, 245], [0, 40, 0]], [HOOK_CUT, [0, 23, 175], [0, 43, 0]]];
 const CAM_KEYS = [
-  [0, [170, 120, 230], [0, 6, 0]],
-  [3.5, [125, 70, 150], [0, 4, 0]],
-  [7, [92, 52, 108], [0, 20, 0]],
-  [11, [62, 62, 74], [0, 42, 0]],
-  [14, [-42, 74, 68], [0, 58, 0]],
-  [17, [-62, 84, 34], [0, 66, 0]],
-  [19.5, [-125, 72, 125], [0, 34, 0]],
-  [23, [-70, 170, 360], [0, 10, 60]],
-  [27, [0, 82, 305], [0, 30, 0]],
-  [30.5, [0, 17, 300], [0, 34, 0]],
-  [34, [0, 13.5, 252], [0, 35, 0]],
+  [HOOK_CUT, [185, 135, 245], [0, 4, 0]],
+  [8.5, [135, 82, 175], [0, 2, 0]],
+  [10.5, [112, 62, 132], [0, 6, 0]],
+  [13.5, [96, 52, 106], [0, 14, 0]],
+  [18.5, [62, 60, 74], [0, 40, 0]],
+  [21.5, [-40, 74, 68], [0, 58, 0]],
+  [23.5, [-62, 80, 36], [0, 62, 0]],
+  [26.5, [-70, 70, 230], [0, 34, 0]],
+  [28, [0, 44, 285], [0, 25, 0]],
+  [33, [0, 48, 300], [0, 26, 0]],
+  [36, [0, 70, 322], [0, 30, 0]],
+  [38.5, [0, 17, 292], [0, 34, 0]],
+  [40, [0, 14.5, 262], [0, 35, 0]],
 ];
-const posCurve = new THREE.CatmullRomCurve3(CAM_KEYS.map(k => new THREE.Vector3(...k[1])), false, 'centripetal');
-const tgtCurve = new THREE.CatmullRomCurve3(CAM_KEYS.map(k => new THREE.Vector3(...k[2])), false, 'centripetal');
-function camParam(t) { for (let i = 0; i < CAM_KEYS.length - 1; i++) { const a = CAM_KEYS[i][0], b = CAM_KEYS[i + 1][0]; if (t <= b) { const u = clamp((t - a) / (b - a), 0, 1); return (i + (u * 0.7 + 0.3 * (u * u * (3 - 2 * u)))) / (CAM_KEYS.length - 1); } } return 1; }
+const mkCurves = K => [new THREE.CatmullRomCurve3(K.map(k => new THREE.Vector3(...k[1])), false, 'centripetal'), new THREE.CatmullRomCurve3(K.map(k => new THREE.Vector3(...k[2])), false, 'centripetal')];
+const [posCurve, tgtCurve] = mkCurves(CAM_KEYS);
+function camParam(K, t) { for (let i = 0; i < K.length - 1; i++) { const a = K[i][0], b = K[i + 1][0]; if (t <= b) { const u = clamp((t - a) / (b - a), 0, 1); return (i + (u * 0.7 + 0.3 * (u * u * (3 - 2 * u)))) / (K.length - 1); } } return 1; }
 const EVENTS = [];
 for (const R of REV) EVENTS.push({ tau: R.t0, type: R.name.startsWith('minaret') ? 'rise' : 'build', s: R.name === 'mausoleum' || R.name === 'plinth' ? 1 : 0.7, dur: R.t1 - R.t0 });
-EVENTS.push({ tau: 15.6, type: 'collapse', s: 1, dur: 1.6 }, { tau: 17.4, type: 'chime', s: 1 }, { tau: 26.0, type: 'water', s: 1, dur: 1.2 }, { tau: 27.6, type: 'swell', s: 1 });
+EVENTS.push({ tau: 4.15, type: 'rewind', s: 1 }, { tau: 9.0, type: 'sink', s: 1, dur: 1.4 }, { tau: 10.6, type: 'wells', s: 1, dur: 1.2 },
+  { tau: 21.3, type: 'collapse', s: 1, dur: 1.4 }, { tau: 22.5, type: 'chime', s: 1 }, { tau: 27.3, type: 'quake', s: 1, dur: 5.0 },
+  { tau: 35.0, type: 'water', s: 1, dur: 1.0 }, { tau: 36.0, type: 'swell', s: 1 });
 
 /* ================================================================ render a moment */
-const elTitle = document.getElementById('title'), elSub = document.getElementById('sub'), elCap = document.getElementById('cap');
-const elYr = document.getElementById('yr'), elSt = document.getElementById('st'), elFx = document.getElementById('fx');
+const elTitle = document.getElementById('title'), elSub = document.getElementById('sub'), elCard = document.getElementById('card');
 const V = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), SC = new THREE.Vector3();
-let lastCap = -1;
+let lastCard = -1;
 function renderAt(t) {
-  for (const R of REV) setReveal(R, t);
+  const hook = t < HOOK_CUT;
+  const tb = hook ? 99 : t;              // build clock: the hook flashes forward to the finished Taj
+  for (const R of REV) setReveal(R, tb);
+  // wells
+  for (const w of WELLS) {
+    const po = clamp((tb - w.t0) / 0.3, 0, 1), pf = easeIO(clamp((tb - w.t1) / 0.45, 0, 1));
+    w.pit.visible = po > 0 && tb < 12.4; w.pit.scale.setScalar(Math.max(0.001, po));
+    w.st.visible = pf > 0 && tb < 12.4; w.st.position.y = -1.2 + pf * 1.15;
+  }
+  // the sinking what-if
+  { const a = sstep(8.5, 8.8, t) * (1 - sstep(10.15, 10.5, t)), k = easeIO(clamp((t - 9.0) / 1.4, 0, 1));
+    GHOST.visible = !hook && a > 0; GHOST.position.y = -34 * k; GHOST.rotation.set(0.1 * k, 0, -0.06 * k);
+    GHOST.children.forEach(m => m.material.opacity = 0.55 * a); }
+  // earthquake beat
+  { const q = !hook && t > 27.0 && t < 33.0, fade = sstep(27.4, 27.8, t) * (1 - sstep(32.3, 32.9, t)), grow = easeIO(clamp((t - 27.8) / 1.4, 0, 1)), tip = easeIO(clamp((t - 28.6) / 1.6, 0, 1));
+    QUAKE.arM.opacity = q ? 0.92 * fade : 0; QUAKE.ghM.opacity = q ? 0.6 * fade * (1 - sstep(31.2, 32.2, t)) : 0;
+    for (const qk of QUAKE) { qk.tube.visible = qk.head.visible = qk.piv.visible = q; qk.tube.geometry.setDrawRange(0, Math.floor(grow * qk.idx / 6) * 6); qk.head.visible = q && grow > 0.97; qk.piv.quaternion.setFromAxisAngle(qk.axis, tip * 0.95); }
+  }
   // finial + chhatris
-  const pf = easeIO(clamp((t - 17.0) / 1.0, 0, 1)); finial.visible = pf > 0; finial.position.y = DOME_Y0 + 27.6 - 9.5 * (1 - pf);
-  CHHATRIS.forEach((c, i) => { const p = clamp((t - 17.3 - i * 0.15) / 0.55, 0, 1); const s = p <= 0 ? 0 : 1 + Math.sin(p * Math.PI) * 0.18 * (1 - p); c.visible = p > 0; c.scale.set(s * Math.min(1, p * 1.4), s * Math.min(1, p * 1.4), s * Math.min(1, p * 1.4)); c.position.y = B_TOP + (1 - easeIO(p)) * 14; });
+  const pf = easeIO(clamp((tb - 22.4) / 0.8, 0, 1)); finial.visible = pf > 0; finial.position.y = DOME_Y0 + 27.6 - 9.5 * (1 - pf);
+  CHHATRIS.forEach((c, i) => { const p = clamp((tb - 22.6 - i * 0.12) / 0.45, 0, 1); const s = p <= 0 ? 0 : 1 + Math.sin(p * Math.PI) * 0.18 * (1 - p); c.visible = p > 0; c.scale.set(s * Math.min(1, p * 1.4), s * Math.min(1, p * 1.4), s * Math.min(1, p * 1.4)); c.position.y = B_TOP + (1 - easeIO(p)) * 14; });
   // scaffold: grows just ahead of the dome, then is torn down from the top
   const hScaf = Math.max(RD.hb, RDome.hb) + 2.5;
   SCAF.items.forEach((it, i) => {
-    let vis = t > 11.4 && it.y < hScaf, y = it.y, x = it.x, z = it.z, s = 1, rot = 0;
-    const tdown = 15.6 + (1 - (it.y - D_Y0) / 36) * 0.9 + it.fall * 0.5;
-    if (t > tdown) { const a = t - tdown; y -= 0.5 * 9.81 * a * a; const out = 1 + a * 0.35; x *= out; z *= out; rot = a * 4 * (it.fall - 0.5); s = Math.max(0, 1 - a * 0.9); if (y < PL_TOP) { y = PL_TOP; } }
+    let vis = tb > 18.4 && it.y < hScaf, y = it.y, x = it.x, z = it.z, s = 1, rot = 0;
+    const tdown = 21.3 + (1 - (it.y - D_Y0) / 36) * 0.7 + it.fall * 0.4;
+    if (tb > tdown) { const a = tb - tdown; y -= 0.5 * 9.81 * a * a; const out = 1 + a * 0.35; x *= out; z *= out; rot = a * 4 * (it.fall - 0.5); s = Math.max(0, 1 - a * 0.9); if (y < PL_TOP) { y = PL_TOP; } }
     if (!vis || s <= 0) { M.makeScale(0, 0, 0); } else { E.set(rot, -it.a - Math.PI / 2, rot * 0.5); Q.setFromEuler(E); M.compose(V.set(x, y, z), Q, SC.set(it.w * s, it.h * s, it.d * s)); }
     SCAF.mesh.setMatrixAt(i, M);
   });
   SCAF.mesh.instanceMatrix.needsUpdate = true;
   // garden
-  const pg = easeIO(clamp((t - 24.4) / 2.0, 0, 1)); GARDEN.visible = pg > 0; GARDEN.scale.set(1, 1, Math.max(0.001, pg)); GARDEN.position.z = (1 - pg) * POOL_Z0;
-  for (const tr of TREES) { const p = clamp((t - tr.tp) / 0.5, 0, 1), s = p <= 0 ? 0 : tr.s * (1 + Math.sin(p * Math.PI) * 0.15 * (1 - p)) * p; tr.m.visible = p > 0; tr.m.scale.setScalar(Math.max(s, 0.001)); }
-  const pw = clamp((t - 26.0) / 1.2, 0, 1); pool.visible = pw > 0; pool.position.y = -0.4 + pw * 0.92;
+  const pg = easeIO(clamp((tb - 33.4) / 1.8, 0, 1)); GARDEN.visible = pg > 0; GARDEN.scale.set(1, 1, Math.max(0.001, pg)); GARDEN.position.z = (1 - pg) * POOL_Z0;
+  for (const tr of TREES) { const p = clamp((tb - tr.tp) / 0.5, 0, 1), s = p <= 0 ? 0 : tr.s * (1 + Math.sin(p * Math.PI) * 0.15 * (1 - p)) * p; tr.m.visible = p > 0; tr.m.scale.setScalar(Math.max(s, 0.001)); }
+  const pw = clamp((tb - 35.0) / 1.0, 0, 1); pool.visible = pw > 0; pool.position.y = -0.4 + pw * 0.92;
   // dust at active build fronts
   let di = 0;
   for (const R of REV) {
@@ -444,33 +524,40 @@ function renderAt(t) {
     for (let k = 0; k < 9 && di < DUST.length; k++) {
       const sp = DUST[di++], a = r() * Math.PI * 2 + t * 0.3, ph = (t * 0.7 + r()) % 1;
       sp.position.set(cx + Math.cos(a) * rad * (1 + ph * 0.1), R.hb + ph * 4, cz + Math.sin(a) * rad * (1 + ph * 0.1));
-      const sz = (3 + rad * 0.12) * (0.6 + ph); sp.scale.set(sz, sz, 1); sp.material.opacity = 0.35 * Math.sin(Math.PI * ph); sp.visible = true;
+      const sz = (3 + rad * 0.12) * (0.6 + ph); sp.scale.set(sz, sz, 1); sp.material.color.setHex(0xd9c3a2); sp.material.opacity = 0.35 * Math.sin(Math.PI * ph); sp.visible = true;
     }
   }
+  const extra = [];
+  if (GHOST.visible && t > 9.0) extra.push({ cx: 0, cz: 0, rad: 48, h: 0.5, n: 14, col: 0x6b5236 });
+  if (!hook && t > 27.3 && t < 32.5) for (const [x, z] of MIN_POS) extra.push({ cx: x, cz: z, rad: 6, h: PL_TOP, n: 4, col: 0xd9c3a2 });
+  for (const e of extra) { const r = rng(e.cx * 3 + e.cz + 7); for (let k = 0; k < e.n && di < DUST.length; k++) { const sp = DUST[di++], a = r() * Math.PI * 2, ph = (t * 0.9 + r()) % 1;
+    sp.position.set(e.cx + Math.cos(a) * e.rad * (1 + ph * 0.15), e.h + ph * 5, e.cz + Math.sin(a) * e.rad * (1 + ph * 0.15)); const sz = (5 + e.rad * 0.08) * (0.6 + ph); sp.scale.set(sz, sz, 1); sp.material.color.setHex(e.col); sp.material.opacity = 0.5 * Math.sin(Math.PI * ph); sp.visible = true; } }
   for (; di < DUST.length; di++) DUST[di].visible = false;
 
   // sun: a time-lapse sweep while building, settling into golden hour
-  const sweep = sstep(2.5, 4.5, t) * (1 - sstep(25.5, 28.5, t));
-  const az = lerp(-0.9, -0.55, sstep(25, 30, t)) + sweep * (t - 3) * 0.75;
-  const el = lerp(0.62, 0.3, sstep(25, 31, t));
+  const gold = hook ? 1 : sstep(33, 38, t);
+  const sweep = hook ? 0 : sstep(5, 7, t) * (1 - sstep(31, 34, t));
+  const az = lerp(-0.9, -0.55, gold) + sweep * (t - 5) * 0.6;
+  const el = lerp(0.62, 0.3, gold);
   const sd = V.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize();
   sun.position.copy(sd).multiplyScalar(400); sun.target.position.set(0, 0, 40); sun.target.updateMatrixWorld();
-  const gold = sstep(25, 31, t);
   sun.color.setRGB(1, lerp(0.95, 0.8, gold), lerp(0.86, 0.6, gold)); sun.intensity = lerp(2.6, 3.0, gold);
   hemi.intensity = lerp(0.9, 0.7, gold);
   skyU.sun.value.copy(sd); skyU.top.value.setRGB(lerp(0.44, 0.36, gold), lerp(0.62, 0.5, gold), lerp(0.82, 0.74, gold)); skyU.hor.value.setRGB(lerp(0.95, 0.99, gold), lerp(0.86, 0.78, gold), lerp(0.75, 0.6, gold));
   scene.fog.color.copy(skyU.hor.value);
 
   // camera
-  const u = camParam(t); posCurve.getPoint(u, camera.position); tgtCurve.getPoint(u, V); camera.lookAt(V); sky.position.copy(camera.position);
+  if (hook) { const k = easeIO(t / HOOK_CUT); camera.position.fromArray(HOOK_KEYS[0][1]).lerp(V.fromArray(HOOK_KEYS[1][1]), k); V.fromArray(HOOK_KEYS[0][2]).lerp(SC.fromArray(HOOK_KEYS[1][2]), k); }
+  else { const u = camParam(CAM_KEYS, t); posCurve.getPoint(u, camera.position); tgtCurve.getPoint(u, V); }
+  const shake = hook ? 0 : sstep(27.2, 27.6, t) * (1 - sstep(31.5, 33, t)) * 2.2;
+  if (shake > 0) { camera.position.x += Math.sin(t * 47.1) * shake; camera.position.y += Math.sin(t * 39.7 + 1) * shake * 0.8; V.x += Math.sin(t * 31.3 + 2) * shake * 0.5; }
+  camera.lookAt(V); sky.position.copy(camera.position);
 
-  // overlays
-  const ti = Math.min(1, sstep(0.4, 1.2, t)) * (1 - sstep(3.0, 3.6, t)) + sstep(28.0, 29.2, t);
-  elTitle.style.opacity = ti; elSub.textContent = t > 20 ? 'A tomb for Mumtaz Mahal · Agra, India' : 'Agra · 1632 – 1653';
-  const ci = CAPS.findIndex(c => t >= c[0] && t <= c[1]);
-  if (ci !== lastCap && ci >= 0) { const c = CAPS[ci]; elYr.textContent = c[2]; elSt.textContent = c[3]; elFx.textContent = c[4]; }
-  if (ci >= 0) lastCap = ci;
-  elCap.style.opacity = ci >= 0 ? Math.min(sstep(CAPS[ci][0], CAPS[ci][0] + 0.35, t), 1 - sstep(CAPS[ci][1] - 0.3, CAPS[ci][1], t)) : 0;
+  // overlays: script cards + end title
+  const ci = CARDS.findIndex(c => t >= c.t0 && t < c.t1);
+  if (ci !== lastCard) { elCard.innerHTML = ci >= 0 ? CARDS[ci].html : ''; lastCard = ci; }
+  if (ci >= 0) { const a = t - CARDS[ci].t0; elCard.style.opacity = Math.min(1, a / 0.05); elCard.style.transform = `scale(${1 + 0.14 * Math.max(0, 1 - a / 0.09)})`; } else elCard.style.opacity = 0;
+  elTitle.style.opacity = sstep(37.5, 38.3, t); elSub.textContent = 'A tomb for Mumtaz Mahal · Agra, India';
 
   renderer.render(scene, camera);
 }
