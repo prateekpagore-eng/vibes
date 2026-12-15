@@ -445,7 +445,7 @@ const BEATS = [
 const CARDS = [];
 for (const [t0, t1, cards] of BEATS) {
   const w = cards.map(c => c.replace('*', '').split(' ').length + 1), tot = w.reduce((a, b) => a + b, 0); let t = t0;
-  cards.forEach((c, i) => { const d = (t1 - t0) * w[i] / tot; CARDS.push({ t0: t, t1: t + d, html: c.replace(/\*(\S+)/, '<span class="kw">$1</span>') }); t += d; });
+  cards.forEach((c, i) => { const d = (t1 - t0) * w[i] / tot; CARDS.push({ t0: t, t1: t + d, html: c.replace(/\*(.+)$/, '<span class="kw">$1</span>') }); t += d; });
 }
 const HOOK_CUT = 4.5;
 const HOOK_KEYS = [[0, [0, 30, 245], [0, 40, 0]], [HOOK_CUT, [0, 23, 175], [0, 43, 0]]];
