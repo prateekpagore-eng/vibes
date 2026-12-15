@@ -139,3 +139,63 @@ numbers · fact-check the "aha" mechanism.
 Both scripts line up with the existing beats of the time-lapse. The
 foundation, the brick and marble walls, the scaffold tear-down and the
 outward-leaning minarets are already in the animation.
+
+---
+
+## FINAL: merged script, *"How do you build the Taj Mahal?"*
+
+**Recipe:** Video 2's *arc*: a hook question with numbers, the "you"
+role-play, a want, then a problem, then fixes, then the "Congratulations"
+reveal. Video 1's *package*: about 40 s, 2–3-word caption cards, one action
+per sentence, and the "Whenever an earthquake hits…" test beat.
+
+**About 115 words · about 40 s · about 2.9 words/s**
+
+> **[HOOK]** How do you put a mountain of marble on a soft riverbank, and keep it standing for nearly 400 years?
+> **[WANT]** You want a tomb for your queen like nothing on Earth, on the bank of the Yamuna.
+> **[PROBLEM]** But build on that wet soil, and the whole thing sinks.
+> **[FIX 1]** So first, you sink deep wells into the riverbank and pack them with stone.
+> **[FIX 2]** Then you raise brick walls, and wrap them in white marble from 400 kilometres away.
+> **[SPECTACLE]** For the dome, you build a brick scaffold so huge, legend says it vanished overnight.
+> **[TEST]** Next, you tilt each minaret slightly outward. Whenever an earthquake hits, they'd fall away from the tomb, not onto it.
+> **[REVEAL]** Congratulations, you just built the Taj Mahal.
+
+### Caption cards and shot list
+
+| Time | Caption cards (2–3 words each) | On screen |
+|---|---|---|
+| 0.0–4.5 | How do you / put a mountain / of marble / on a soft / riverbank, / and keep it / standing / for nearly / **400 years?** | Finished Taj at golden hour, quick push-in, then a hard cut to the empty site (a "flash-forward" hook) |
+| 4.5–8.5 | You want / a tomb / for your queen / like nothing / on Earth, / on the bank / of the **Yamuna.** | Empty riverbank, slow aerial |
+| 8.5–10.5 | But build / on that / wet soil, / and it **sinks.** | Ghost building sinks into the ground (new shot, see below) |
+| 10.5–13.5 | So first, / you sink / deep wells / and pack them / with stone. | Foundations, then the plinth rising |
+| 13.5–18.5 | Then you / raise brick walls, / and wrap them / in white marble / from **400 km** / away. | Brick core with the marble skin chasing it |
+| 18.5–23.5 | For the dome, / a brick scaffold / so huge, / legend says / it vanished / **overnight.** | Scaffold rises, then is torn down |
+| 23.5–27.0 | Next, / you tilt / each minaret / slightly / outward. | Minarets rise (add a lean gauge or arrow) |
+| 27.0–33.0 | Whenever / an **earthquake** / hits, / they'd fall / away / from the tomb, / not onto it. | Ground shake, red arrows showing the fall direction (V1's arrow device) |
+| 33.0–40.0 | Congratulations, / you just built / the **Taj Mahal.** | Gardens and pool fill, the reflection shot, title |
+
+**Bold** marks the keyword cards that should be set larger, as in Video 2.
+
+### Why each choice
+
+- **The hook question has two numbers in it** (a mountain of marble, 400
+  years). It's Video 2's device, cut to about 4.5 s instead of 7.
+- **Flash-forward cold open:** show the finished Taj for the first beat,
+  *then* cut to the empty site. That blends Video 1's "start on the action"
+  with Video 2's spoken hook.
+- **The problem is honest.** "Build on that wet soil and it sinks" is framed
+  as a hypothetical, not a made-up failed attempt. Video 2's collapse beat
+  gets its tension; we get it without inventing history.
+- **Legend is labelled as legend.** "Legend says it vanished overnight."
+- **The test uses "they'd" (would).** Falling outward is the design intent;
+  no major earthquake has ever tested it.
+- **No CTA, no intro.** The reveal line lands on the reflection shot, which
+  loops back to the hook's opening frame.
+
+### What the current video needs to match it
+
+1. It runs 34 s and the script runs 40 s, so the video needs about 6 s more.
+2. It needs a flash-forward opening (the finished Taj for 0–4.5 s).
+3. It needs a short "sinking" shot for the problem beat.
+4. It needs an earthquake shake with red arrows for the minaret test.
+5. The caption cards need to replace the current dated captions.
